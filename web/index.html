@@ -7,6 +7,7 @@ input{padding:.4rem;border:1px solid #888;border-radius:4px}button{padding:.5rem
 <h1>JMGO Settings+ (KD11CN) installer</h1>
 <p class="warn"><b>Not affiliated with JMGO.</b> You modify a system settings app at your own risk; no warranty. Always start with a <b>dry run</b>.</p>
 <p>Enable network debugging on the projector, then enter its address. Everything runs on this computer.</p>
+<p><small>Requires JDK 17 (checked when this page starts; other Java versions are refused, see README "Why JDK 17").</small></p>
 <p><label>Projector IP <input id="ip" placeholder="192.168.x.y"></label> <label>Port <input id="port" value="5555" size="5"></label></p>
 <p><label>Community mod APK path <input id="mod" placeholder="/path/JMGO_SettingsPlus_EN.apk" size="38"></label></p>
 <button onclick="go(1)">Dry run (read-only)</button><button onclick="go(0)">Build and install</button>

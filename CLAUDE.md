@@ -4,7 +4,8 @@
 Patches + own code for the JMGO KD11CN settings app. **No vendor or third-party code is stored here** (no smali/resources/assets of the base app, no APK). The only inputs you may need and do not have: the base APK (SHA-256 in `apply.sh`) and, for the full build, a private overlay. In a web session you usually have neither: you can work on `src/java`, `test/`, `smali-added/`, `patches/`, `scripts/`, docs; you **cannot** build the APK or run the full checks. Say so instead of guessing.
 
 ## Environment
-* `./setup.sh` (< 5 min): JDK 17, zipalign, apksigner, aapt, apktool 3.0.3, r8 8.0.40, android.jar 34 (SHA-256 verified).
+* **JDK 17 only**, enforced by `tools/jdk17.sh` (sourced by every script that runs Java; stops if java/javac ≠ 17, no fallback). JDK ≥19 changes `Float.toString`, so apktool writes different float comments in smali (e.g. `# 3.3229018E9f` vs `# 3.32290176E9f`) and the decoded tree no longer matches; d8 8.0.40 also crashes on JDK 21 javac output. Cloud containers often ship JDK 21 by default: always run `./setup.sh`. See README "Why JDK 17".
+* `./setup.sh` (< 5 min): JDK 17 (installed even if another JDK exists, set via update-alternatives), zipalign, apksigner, aapt, apktool 3.0.3, r8 8.0.40, android.jar 34 (SHA-256 verified).
 * **Network domains to allow:** `deb.debian.org` (or `archive.ubuntu.com`), `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`, `dl.google.com`, `maven.google.com`. Nothing else is needed. No device, no adb: the maintainer tests and pastes logs.
 * Run builds from a normal directory: apktool executes an extracted `aapt2` from the temp dir (a `noexec` `/tmp` fails with "Permission denied").
 * `./test/run_client_test.sh` — JVM test of the MQTT client against a local Python broker (9 checks, must print `ALL PASS`).
