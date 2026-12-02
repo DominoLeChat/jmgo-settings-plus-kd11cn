@@ -1,0 +1,14 @@
+--- a/smali_classes3/com/jmgo/setting/recovery/OutdoorWeather.smali
++++ b/smali_classes3/com/jmgo/setting/recovery/OutdoorWeather.smali
+@@ -1054 +1054 @@
+-    const-string v3, "55.16110"
++    const-string v3, "48.85660"
+@@ -1070 +1070 @@
+-    const-string v2, "61.42877"
++    const-string v2, "2.35220"
+@@ -2602 +2602 @@
+-    const-string v2, "55.16110"
++    const-string v2, "48.85660"
+@@ -2615 +2615 @@
+-    const-string v4, "61.42877"
++    const-string v4, "2.35220"

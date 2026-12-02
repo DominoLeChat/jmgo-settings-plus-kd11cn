@@ -1,0 +1,14 @@
+--- a/smali/com/jmgo/setting/module/projection24/keystone/ZoomCfg24.smali
++++ b/smali/com/jmgo/setting/module/projection24/keystone/ZoomCfg24.smali
+@@ -789 +789 @@
+-    invoke-static {v4}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
++    invoke-static {v4}, Lcom/jmgo/setting/recovery/SafeNum;->parseDouble(Ljava/lang/String;)D
+@@ -822 +822 @@
+-    invoke-static {v2}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
++    invoke-static {v2}, Lcom/jmgo/setting/recovery/SafeNum;->parseDouble(Ljava/lang/String;)D
+@@ -853 +853 @@
+-    invoke-static {v5}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
++    invoke-static {v5}, Lcom/jmgo/setting/recovery/SafeNum;->parseDouble(Ljava/lang/String;)D
+@@ -884 +884 @@
+-    invoke-static {v1}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
++    invoke-static {v1}, Lcom/jmgo/setting/recovery/SafeNum;->parseDouble(Ljava/lang/String;)D

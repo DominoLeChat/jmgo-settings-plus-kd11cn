@@ -1,0 +1,154 @@
+--- a/smali_classes6/com/jmgo/setting/module/video/DolbyVisionSettingsCfg.smali
++++ b/smali_classes6/com/jmgo/setting/module/video/DolbyVisionSettingsCfg.smali
+@@ -160 +160 @@
+-    .locals 12
++    .locals 5
+@@ -166 +165,0 @@
+-    .line 1
+@@ -171,2 +170 @@
+-    .line 2
+-    iget-object v7, p0, Lcom/jmgo/setting/module/video/DolbyVisionSettingsCfg;->screenSize:Lcom/jmgo/setting/widget/ConfigItem;
++    iget-object v1, p0, Lcom/jmgo/setting/module/video/DolbyVisionSettingsCfg;->screenSize:Lcom/jmgo/setting/widget/ConfigItem;
+@@ -174 +172 @@
+-    const-string v8, ":"
++    if-eqz v1, :cond_a
+@@ -176 +174 @@
+-    if-nez v7, :cond_0
++    const/4 v2, 0x0
+@@ -178,4 +176 @@
+-    goto :goto_0
+-
+-    :cond_0
+-    filled-new-array {v8}, [Ljava/lang/String;
++    invoke-static {v0, v2}, Lcom/jmgo/setting/recovery/SafeNum;->part(Ljava/lang/String;I)Ljava/lang/String;
+@@ -185,25 +180 @@
+-    const/4 v3, 0x0
+-
+-    const/4 v4, 0x0
+-
+-    const/4 v5, 0x6
+-
+-    const/4 v6, 0x0
+-
+-    move-object v1, v0
+-
+-    invoke-static/range {v1 .. v6}, Lkotlin/text/StringsKt;->split$default(Ljava/lang/CharSequence;[Ljava/lang/String;ZIILjava/lang/Object;)Ljava/util/List;
+-
+-    move-result-object v1
+-
+-    invoke-static {v1}, Lkotlin/collections/CollectionsKt;->first(Ljava/util/List;)Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    check-cast v1, Ljava/lang/String;
+-
+-    invoke-virtual {v7, v1}, Lcom/jmgo/setting/widget/ConfigItem;->setValueString(Ljava/lang/String;)V
+-
+-    .line 3
+-    :goto_0
+-    iget-object v7, p0, Lcom/jmgo/setting/module/video/DolbyVisionSettingsCfg;->screenGain:Lcom/jmgo/setting/widget/ConfigItem;
++    invoke-virtual {v1, v2}, Lcom/jmgo/setting/widget/ConfigItem;->setValueString(Ljava/lang/String;)V
+@@ -211 +182,2 @@
+-    const/4 v9, 0x0
++    :cond_a
++    iget-object v1, p0, Lcom/jmgo/setting/module/video/DolbyVisionSettingsCfg;->screenGain:Lcom/jmgo/setting/widget/ConfigItem;
+@@ -213 +185 @@
+-    const/4 v10, 0x1
++    if-eqz v1, :cond_b
+@@ -215,8 +187 @@
+-    if-nez v7, :cond_1
+-
+-    goto :goto_1
+-
+-    :cond_1
+-    new-array v11, v10, [Ljava/lang/Object;
+-
+-    filled-new-array {v8}, [Ljava/lang/String;
++    invoke-static {v0}, Lcom/jmgo/setting/recovery/SafeNum;->gainText(Ljava/lang/String;)Ljava/lang/String;
+@@ -226,5 +191 @@
+-    const/4 v3, 0x0
+-
+-    const/4 v4, 0x0
+-
+-    const/4 v5, 0x6
++    invoke-virtual {v1, v2}, Lcom/jmgo/setting/widget/ConfigItem;->setValueString(Ljava/lang/String;)V
+@@ -232 +193,2 @@
+-    const/4 v6, 0x0
++    :cond_b
++    iget-object v1, p0, Lcom/jmgo/setting/module/video/DolbyVisionSettingsCfg;->globalDinmming:Lcom/jmgo/setting/widget/ConfigItem;
+@@ -234,9 +196 @@
+-    move-object v1, v0
+-
+-    invoke-static/range {v1 .. v6}, Lkotlin/text/StringsKt;->split$default(Ljava/lang/CharSequence;[Ljava/lang/String;ZIILjava/lang/Object;)Ljava/util/List;
+-
+-    move-result-object v0
+-
+-    invoke-static {v0}, Lkotlin/collections/CollectionsKt;->last(Ljava/util/List;)Ljava/lang/Object;
+-
+-    move-result-object v0
++    if-eqz v1, :cond_c
+@@ -244,39 +198 @@
+-    check-cast v0, Ljava/lang/String;
+-
+-    invoke-static {v0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+-
+-    move-result v0
+-
+-    int-to-float v0, v0
+-
+-    const/high16 v1, 0x41200000    # 10.0f
+-
+-    div-float/2addr v0, v1
+-
+-    invoke-static {v0}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+-
+-    move-result-object v0
+-
+-    aput-object v0, v11, v9
+-
+-    invoke-static {v11, v10}, Ljava/util/Arrays;->copyOf([Ljava/lang/Object;I)[Ljava/lang/Object;
+-
+-    move-result-object v0
+-
+-    const-string v1, "%.1f"
+-
+-    invoke-static {v1, v0}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    const-string v1, "format(this, *args)"
+-
+-    invoke-static {v0, v1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullExpressionValue(Ljava/lang/Object;Ljava/lang/String;)V
+-
+-    invoke-virtual {v7, v0}, Lcom/jmgo/setting/widget/ConfigItem;->setValueString(Ljava/lang/String;)V
+-
+-    .line 4
+-    :goto_1
+-    iget-object p0, p0, Lcom/jmgo/setting/module/video/DolbyVisionSettingsCfg;->globalDinmming:Lcom/jmgo/setting/widget/ConfigItem;
+-
+-    if-nez p0, :cond_2
++    invoke-virtual {p1}, Lcom/jmgo/setting/data/video/PictureModeBean;->getGlobalDimming()I
+@@ -284 +200 @@
+-    goto :goto_2
++    move-result v2
+@@ -286,2 +202 @@
+-    :cond_2
+-    invoke-virtual {p1}, Lcom/jmgo/setting/data/video/PictureModeBean;->getGlobalDimming()I
++    const/4 v3, 0x1
+@@ -289 +204 @@
+-    move-result p1
++    const/4 v4, 0x0
+@@ -291 +206 @@
+-    if-ne p1, v10, :cond_3
++    if-ne v2, v3, :cond_d
+@@ -293 +208 @@
+-    const/4 v9, 0x1
++    move v4, v3
+@@ -295,2 +210,2 @@
+-    :cond_3
+-    invoke-virtual {p0, v9}, Lcom/jmgo/setting/widget/ConfigItem;->setChecked(Z)V
++    :cond_d
++    invoke-virtual {v1, v4}, Lcom/jmgo/setting/widget/ConfigItem;->setChecked(Z)V
+@@ -298 +213 @@
+-    :goto_2
++    :cond_c

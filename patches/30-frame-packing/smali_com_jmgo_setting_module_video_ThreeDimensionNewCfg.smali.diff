@@ -1,0 +1,10 @@
+--- a/smali/com/jmgo/setting/module/video/ThreeDimensionNewCfg.smali
++++ b/smali/com/jmgo/setting/module/video/ThreeDimensionNewCfg.smali
+@@ -734 +734,2 @@
+-    if-nez v1, :cond_2
++    # C: Frame Packing toujours visible (ignore l'option jmgo.option.3dpage)
++    goto :cond_2
+@@ -1444 +1445,2 @@
+-    if-eqz p1, :cond_d
++    # C: sans signal FP, modeBlueRay reste focusable (selection manuelle)
++    if-eqz p1, :goto_4

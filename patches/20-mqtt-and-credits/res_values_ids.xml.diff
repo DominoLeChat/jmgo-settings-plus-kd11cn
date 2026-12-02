@@ -1,0 +1,9 @@
+--- a/res/values/ids.xml
++++ b/res/values/ids.xml
+@@ -2336,0 +2337,6 @@
++    <item type="id" name="ll_aperture_info"/>
++    <item type="id" name="lottie_daper"/>
++    <item type="id" name="tv_aperture_dual"/>
++    <item type="id" name="tv_dynamic_aperture_summary"/>
++    <item type="id" name="mqtt_menu_item"/>
++    <item type="id" name="mqtt_adv_item"/>

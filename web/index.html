@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JMGO Settings+ installer</title>
+<style>body{font:16px system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;background:#fff;color:#111}
+@media(prefers-color-scheme:dark){body{background:#111;color:#eee}input,pre{background:#222;color:#eee;border-color:#555}}
+input{padding:.4rem;border:1px solid #888;border-radius:4px}button{padding:.5rem 1rem;margin:.3rem .3rem 0 0}pre{border:1px solid #888;padding:.7rem;min-height:8rem;white-space:pre-wrap}
+.warn{border-left:4px solid #c60;padding:.2rem .8rem}</style></head><body>
+<h1>JMGO Settings+ (KD11CN) installer</h1>
+<p class="warn"><b>Not affiliated with JMGO.</b> You modify a system settings app at your own risk; no warranty. Always start with a <b>dry run</b>.</p>
+<p>Enable network debugging on the projector, then enter its address. Everything runs on this computer.</p>
+<p><label>Projector IP <input id="ip" placeholder="192.168.x.y"></label> <label>Port <input id="port" value="5555" size="5"></label></p>
+<p><label>Community mod APK path <input id="mod" placeholder="/path/JMGO_SettingsPlus_EN.apk" size="38"></label></p>
+<button onclick="go(1)">Dry run (read-only)</button><button onclick="go(0)">Build and install</button>
+<p><small>If an installed build uses another signing key, uninstalling is needed and erases its settings. That confirmation can only be typed in a terminal (<code>./install.sh</code>), never on this page.</small></p>
+<pre id="out">Ready.</pre>
+<script>async function go(d){const o=document.getElementById('out');o.textContent='Running…\n';
+const q=new URLSearchParams({ip:ip.value,port:port.value,mod:mod.value,dry:d});
+const r=await fetch('/run?'+q);const rd=r.body.getReader();const t=new TextDecoder();
+for(;;){const {done,value}=await rd.read();if(done)break;o.textContent+=t.decode(value);}}</script></body></html>

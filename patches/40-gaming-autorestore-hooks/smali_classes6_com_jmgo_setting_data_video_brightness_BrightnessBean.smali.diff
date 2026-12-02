@@ -1,0 +1,8 @@
+--- a/smali_classes6/com/jmgo/setting/data/video/brightness/BrightnessBean.smali
++++ b/smali_classes6/com/jmgo/setting/data/video/brightness/BrightnessBean.smali
+@@ -463 +463 @@
+-    invoke-static {v1}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    invoke-static {v1}, Lcom/jmgo/setting/recovery/SafeNum;->parseInt(Ljava/lang/String;)I
+@@ -609 +609 @@
+-    invoke-static {v1}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    invoke-static {v1}, Lcom/jmgo/setting/recovery/SafeNum;->parseInt(Ljava/lang/String;)I

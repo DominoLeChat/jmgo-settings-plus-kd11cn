@@ -1,0 +1,22 @@
+--- a/smali/com/jmgo/setting/recovery/QuickActionExecutor.smali
++++ b/smali/com/jmgo/setting/recovery/QuickActionExecutor.smali
+@@ -86,0 +87,9 @@
++    invoke-static {p0, p1}, Lcom/jmgo/setting/recovery/GamingMode;->dispatch(Landroid/content/Context;Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_gm
++
++    return v0
++
++    :cond_gm
+@@ -540,0 +550,9 @@
++    invoke-static {p0}, Lcom/jmgo/setting/recovery/GamingMode;->isAction(Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_gm
++
++    return v0
++
++    :cond_gm

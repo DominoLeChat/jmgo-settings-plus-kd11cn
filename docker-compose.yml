@@ -1,0 +1,8 @@
+services:
+  settingsplus:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]      # reachable from this computer only
+    volumes:
+      - ./keys:/app/keys                 # YOUR signing key (generated on first build; back it up)
+      - ./out:/app/out
+      - ./inputs:/inputs:ro              # put the community mod APK you obtained here

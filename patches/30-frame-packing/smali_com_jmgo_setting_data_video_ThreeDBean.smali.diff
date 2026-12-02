@@ -1,0 +1,8 @@
+--- a/smali/com/jmgo/setting/data/video/ThreeDBean.smali
++++ b/smali/com/jmgo/setting/data/video/ThreeDBean.smali
+@@ -80,0 +81,2 @@
++.field public lastSetAccepted:Z
++
+@@ -419,0 +422,2 @@
++
++    iput-boolean v2, p0, Lcom/jmgo/setting/data/video/ThreeDBean;->lastSetAccepted:Z

@@ -1,0 +1,19 @@
+--- a/smali_classes3/com/jmgo/setting/recovery/WeatherCityKeyboard.smali
++++ b/smali_classes3/com/jmgo/setting/recovery/WeatherCityKeyboard.smali
+@@ -239 +239 @@
+-    const-string v1, "RU / EN"
++    const-string v1, "EN"
+@@ -281,3 +281 @@
+-    invoke-static {}, Lcom/jmgo/setting/plus/Plus;->isRu()Z
+-
+-    move-result v0
++    const/4 v0, 0x0
+@@ -1003 +1001 @@
+-    const-string v0, "RU / EN"
++    const-string v0, "EN"
+@@ -1161 +1159 @@
+-    xor-int/2addr p1, v4
++    const/4 p1, 0x0
+@@ -1188 +1186 @@
+-        -0x7b5c4a09 -> :sswitch_4
++        0x8a9 -> :sswitch_4

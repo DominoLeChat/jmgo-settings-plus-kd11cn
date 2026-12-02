@@ -1,0 +1,29 @@
+# Changelog (K1 → L11)
+
+Evidence legend — **P** proved by reading code/firmware · **C** compiled, signed, static checks passed · **T** tested on the device by the maintainer (only where stated) · "to test" otherwise.
+Reference SHA-256 of the maintainer's test-signed APKs are **not** published: any APK you build is signed with *your* key and has a different hash. Fill `RELEASE_TEMPLATE.md` for source archives.
+
+Earlier line (firmware 1.1.31.25, 1.18 base, not covered by this repo's patches): A English UI · C Frame Packing (3D) · D weather keyboard · E Color Range visible (validated) · F1 no IME keyboard/donation (validated) · G1 DBL boot sync + audit (no thermal writes) · H1 diagnostics · I1 port of the vendor 8.1.1158 settings (dynamic iris excluded).
+
+| Version | versionCode | Base | Change | Evidence |
+|---|---|---|---|---|
+| K1 | 3841 | Russian v1.19 beta | Full English build; Russian keyboard and donation removed; France weather (Open-Meteo), Latin city keyboard | C; to test |
+| K2 | 3842 | K1 | HDR size/gain, DV gain, MEMC, CCT/Duv, Contrast Auto, experimental dynamic iris, AI positioning, Region Guard hardening; OTA guard removed, GitHub updater neutralised; firmware gate ≥ 1.1.52.6 | C; crashed on device |
+| K3 | 3843 | K2 | Fix K2 crash (LifecycleDialog from K1; lambdas without `getTAG`). Rule: a class and all its `$` / lambda classes come from the same version | C; ClassCastException on device |
+| K4 | 3844 | K1 + vendor groups | Fix mixed obfuscated short-class versions; collisions renamed `*_n4`; checker tools | C; to test |
+| K5 | 3845 | K4 | Root cause: `SafePictureManagerImpl.getString/setString` stubs → 0x561/0x564/0x585 routed through the OEM sound binder; `lensAuto.json`; `SafeNum` | T: iris, DV size/gain, HDR OK |
+| K6 | 3846 | K5 | `packed-switch` on view ids → `sparse-switch` (3 tables) after resource merge; 0x584 routing; MEMC log; Region Guard traces. Kept as fallback | C; to test |
+| L1 | 3852 | community hotfix "1.19-hotfix-en9" (new base) | Forced English; removals (Russian keyboard, donation, OTA guard, GitHub, `REQUEST_INSTALL`, Protection menu); France weather; `SafeNum`; iris groups; MEMC Extreme Speed; stand-alone Region Guard activity | T: OK |
+| L2 | 3853 | L1 | **AutoRestore** for AI DBL 2.0 (firmware switches it off on VRR/HFR/low latency and never switches it back) | P, C; T: OK |
+| L3 | 3854 | L2 | "ON (paused)" AI DBL icon; **Gaming mode** ON/OFF key action | P, C; to test |
+| L4 | 3855 | L3 | Gaming OFF order fixed (VRR → HFR → ALLM → low-latency; 3 verified retries) | P, C; to test |
+| L5-B…G | 3856 | L4 | **MQTT 3.1.1 + Home Assistant** module in stages B–G (menu, client, discovery/LWT, thermal read-only, states, commands level 1–3, events). No new permission | JVM test 9/9, C; to test end to end |
+| L6 | 3857 | L5-G | MQTT menu: scrolling like other System pages; Advanced sub-menu | C; regression found by maintainer (focus) |
+| L7 | 3858 | L6 | Focus on Advanced page (fixed the wrong page) | C; regression found |
+| L8 | 3859 | L7 | Focus on the main MQTT page and Advanced, with post-attach check | C; to test |
+| L9 | 3860 | L8 | "Allow control from MQTT" ON by default; centred dialog text | C; to test |
+| L10 | 3861 | L9 | MQTT input dialogs use the stock `dialog_common` look (rounded, centred, visible focus) | C; to test |
+| L11 | 3862 | L10 | **Frame Packing (Blu-ray 3D)** restored (patch C re-ported to 1.19 code; first faulty version was K1) | P, C; to test |
+
+Static checks on L11 (vs. base): link errors 113 / 0 new, type errors 160 / 0 new, manifest 36 components / 0 missing, permissions identical, switch tables 65 / 0 defects, resources 2 and assets 2 pre-existing.
+Reproducibility of L11 from this repo: see `docs/BUILD.md`.

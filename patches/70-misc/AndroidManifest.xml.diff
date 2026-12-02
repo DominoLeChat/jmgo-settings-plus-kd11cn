@@ -1,0 +1,38 @@
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -19 +18,0 @@
+-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+@@ -112,3 +110,0 @@
+-        <provider android:authorities="com.jmgo.setting.clone.n3updates" android:exported="false" android:grantUriPermissions="true" android:name="androidx.core.content.FileProvider">
+-            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/n3_update_paths"/>
+-        </provider>
+@@ -295,12 +290,0 @@
+-        <service android:enabled="true" android:exported="true" android:label="JMGO Settings+ Keyboard" android:name="com.jmgo.setting.recovery.SettingsPlusKeyboardIme" android:permission="android.permission.BIND_INPUT_METHOD">
+-            <intent-filter>
+-                <action android:name="android.view.InputMethod"/>
+-            </intent-filter>
+-            <meta-data android:name="android.view.im" android:resource="@xml/settingsplus_ime"/>
+-        </service>
+-        <activity android:excludeFromRecents="true" android:exported="false" android:name="com.jmgo.setting.recovery.SettingsPlusVoicePermissionActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+-        <receiver android:enabled="true" android:exported="false" android:name="com.jmgo.setting.recovery.SettingsPlusImePackageReceiver">
+-            <intent-filter>
+-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+-            </intent-filter>
+-        </receiver>
+@@ -322,0 +307 @@
++                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+@@ -325,2 +310 @@
+-        <activity android:excludeFromRecents="true" android:exported="false" android:name="com.jmgo.setting.recovery.RegionGuardConsentActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+-        <receiver android:directBootAware="true" android:exported="false" android:name="com.jmgo.setting.recovery.OtaGuardBootReceiver">
++        <activity android:exported="true" android:icon="@mipmap/ic_launcher_setting" android:label="Region Guard" android:launchMode="singleTop" android:name="com.jmgo.setting.recovery.RegionGuardActivity" android:theme="@android:style/Theme.DeviceDefault">
+@@ -328,2 +312,3 @@
+-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+-                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED"/>
++                <action android:name="android.intent.action.MAIN"/>
++                <category android:name="android.intent.category.LAUNCHER"/>
++                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+@@ -331,2 +316,2 @@
+-        </receiver>
+-        <activity android:excludeFromRecents="true" android:exported="false" android:name="com.jmgo.setting.recovery.ProtectionSettingsActivity" android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>
++        </activity>
++        <activity android:excludeFromRecents="true" android:exported="false" android:name="com.jmgo.setting.recovery.RegionGuardConsentActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>

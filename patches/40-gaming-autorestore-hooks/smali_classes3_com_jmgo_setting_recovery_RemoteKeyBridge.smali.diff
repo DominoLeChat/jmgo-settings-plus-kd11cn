@@ -1,0 +1,27 @@
+--- a/smali_classes3/com/jmgo/setting/recovery/RemoteKeyBridge.smali
++++ b/smali_classes3/com/jmgo/setting/recovery/RemoteKeyBridge.smali
+@@ -78 +78 @@
+-    .locals 26
++    .locals 27
+@@ -131,0 +132,2 @@
++    const-string v26, "__quick.gaming_mode__"
++
+@@ -178 +180 @@
+-    filled-new-array/range {v1 .. v25}, [Ljava/lang/String;
++    filled-new-array/range {v1 .. v26}, [Ljava/lang/String;
+@@ -188,0 +191,2 @@
++    const-string v26, "GAMING_MODE_TOGGLE"
++
+@@ -235 +239 @@
+-    filled-new-array/range {v1 .. v25}, [Ljava/lang/String;
++    filled-new-array/range {v1 .. v26}, [Ljava/lang/String;
+@@ -4043,0 +4048,9 @@
++    invoke-static {p0, p1}, Lcom/jmgo/setting/recovery/GamingMode;->dispatch(Landroid/content/Context;Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_gm
++
++    return-void
++
++    :cond_gm

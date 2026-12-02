@@ -1,0 +1,20 @@
+--- a/smali/com/jmgo/setting/module/video/VideoPage.smali
++++ b/smali/com/jmgo/setting/module/video/VideoPage.smali
+@@ -2577,0 +2578,11 @@
++    if-nez v2, :cond_l3on
++
++    invoke-static {}, Lcom/jmgo/setting/recovery/AutoRestore;->pausedOn()Z
++
++    move-result v4
++
++    if-eqz v4, :cond_l3on
++
++    const/4 v2, 0x1
++
++    :cond_l3on
+@@ -5939,0 +5951,2 @@
++    invoke-static {v1}, Lcom/jmgo/setting/recovery/MemcSpeedItem;->add(Landroid/view/View;)V
++
+@@ -6275,0 +6289,2 @@
++
++    invoke-static/range {p0 .. p1}, Lcom/jmgo/setting/recovery/MemcSpeedItem;->observe(Lcom/jmgo/setting/module/video/VideoPage;Landroidx/lifecycle/LifecycleOwner;)V

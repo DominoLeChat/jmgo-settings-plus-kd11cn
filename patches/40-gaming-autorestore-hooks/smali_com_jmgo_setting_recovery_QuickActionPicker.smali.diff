@@ -1,0 +1,74 @@
+--- a/smali/com/jmgo/setting/recovery/QuickActionPicker.smali
++++ b/smali/com/jmgo/setting/recovery/QuickActionPicker.smali
+@@ -17,0 +18,13 @@
++    const-string v0, "GAMING_MODE_TOGGLE"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_gm
++
++    const-string v0, "__quick.gaming_mode__"
++
++    return-object v0
++
++    :cond_gm
+@@ -639,0 +653,29 @@
++    const v8, 0x7f0807d5
++
++    :try_start_gm
++    invoke-virtual {v0, v8}, Landroid/content/Context;->getDrawable(I)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v8
++    :try_end_gm
++    .catch Ljava/lang/Throwable; {:try_start_gm .. :try_end_gm} :catch_gm
++
++    goto :goto_gm
++
++    :catch_gm
++    move-exception v8
++
++    move-object v8, v3
++
++    :goto_gm
++    const-string v4, "quick_gaming_mode"
++
++    const-string v5, "Gaming mode ON/OFF"
++
++    const-string v6, "__quick.gaming_mode__"
++
++    invoke-static {v0, v8, v4, v5, v6}, Lcom/jmgo/setting/recovery/QuickActionPicker;->makeEntry(Landroid/content/Context;Landroid/graphics/drawable/Drawable;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/jmgo/setting/module/general/AppButton/ButtonApp;
++
++    move-result-object v7
++
++    invoke-virtual {v2, v7}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++
+@@ -1455,0 +1498,13 @@
++    const-string v0, "__quick.gaming_mode__"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_gm
++
++    const-string v0, "GAMING_MODE_TOGGLE"
++
++    return-object v0
++
++    :cond_gm
+@@ -1606,0 +1662,13 @@
++    const-string v0, "GAMING_MODE_TOGGLE"
++
++    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_gm
++
++    const-string v0, "Gaming mode ON/OFF"
++
++    return-object v0
++
++    :cond_gm

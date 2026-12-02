@@ -1,0 +1,4 @@
+--- a/res/layout/system_info_cfg.xml
++++ b/res/layout/system_info_cfg.xml
+@@ -29,0 +30 @@
++        <com.jmgo.setting.widget.ConfigItem app:title="@string/credits_title" app:titleTextSize="@dimen/thirdly_title_textSize" app:type="text" app:value="@string/credits_value" style="@style/third_item_style" />

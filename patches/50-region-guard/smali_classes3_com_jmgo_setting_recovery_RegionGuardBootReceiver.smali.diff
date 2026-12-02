@@ -1,0 +1,11 @@
+--- a/smali_classes3/com/jmgo/setting/recovery/RegionGuardBootReceiver.smali
++++ b/smali_classes3/com/jmgo/setting/recovery/RegionGuardBootReceiver.smali
+@@ -38,0 +39,8 @@
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    const-string v0, "android.intent.action.MY_PACKAGE_REPLACED"
++
++    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++

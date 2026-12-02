@@ -1,0 +1,4 @@
+--- a/smali/com/jmgo/setting/recovery/CustomGeneralItems.smali
++++ b/smali/com/jmgo/setting/recovery/CustomGeneralItems.smali
+@@ -171 +170,0 @@
+-    invoke-static {p1}, Lcom/jmgo/setting/recovery/ProtectionMenuEntry;->attach(Landroid/view/View;)V

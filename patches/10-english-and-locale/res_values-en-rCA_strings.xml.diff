@@ -1,0 +1,5 @@
+--- a/res/values-en-rCA/strings.xml
++++ b/res/values-en-rCA/strings.xml
+@@ -1085 +1085 @@
+-    <string name="three_dimension_mode_blue_ray">Blu-ray 3D</string>
++    <string name="three_dimension_mode_blue_ray">Frame Packing (Blu-ray 3D)</string>

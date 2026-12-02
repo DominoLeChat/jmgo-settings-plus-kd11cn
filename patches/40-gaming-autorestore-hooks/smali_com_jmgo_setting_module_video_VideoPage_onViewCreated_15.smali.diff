@@ -1,0 +1,5 @@
+--- a/smali/com/jmgo/setting/module/video/VideoPage$onViewCreated$15.smali
++++ b/smali/com/jmgo/setting/module/video/VideoPage$onViewCreated$15.smali
+@@ -116,0 +117,2 @@
++    invoke-static {p2}, Lcom/jmgo/setting/recovery/AutoRestore;->userSet(I)V
++

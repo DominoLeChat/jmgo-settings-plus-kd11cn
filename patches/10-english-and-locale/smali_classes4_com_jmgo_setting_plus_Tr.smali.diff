@@ -1,0 +1,5 @@
+--- a/smali_classes4/com/jmgo/setting/plus/Tr.smali
++++ b/smali_classes4/com/jmgo/setting/plus/Tr.smali
+@@ -4083 +4083 @@
+-    const-string v0, "Chelyabinsk"
++    const-string v0, "Paris"

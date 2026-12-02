@@ -1,0 +1,78 @@
+--- a/smali_classes2/com/jmgo/systemlibrary/tv/SafePictureManagerImpl.smali
++++ b/smali_classes2/com/jmgo/systemlibrary/tv/SafePictureManagerImpl.smali
+@@ -293,0 +294,11 @@
++    const/16 v0, 0x584
++
++    if-ne p1, v0, :cond_0
++
++    invoke-static {p1, p2}, Lcom/jmgo/setting/recovery/OemSoundBinderClient;->getTvValue(II)I
++
++    move-result v0
++
++    return v0
++
++    :cond_0
+@@ -420 +431,3 @@
+-    .locals 1
++    .locals 2
++
++    const/16 v0, 0x561
+@@ -421,0 +435,20 @@
++    if-eq p1, v0, :cond_ok
++
++    const/16 v0, 0x564
++
++    if-eq p1, v0, :cond_ok
++
++    const/16 v0, 0x585
++
++    if-ne p1, v0, :cond_empty
++
++    :cond_ok
++    invoke-static {p1}, Lcom/jmgo/setting/recovery/OemSoundBinderClient;->getTvString(I)Ljava/lang/String;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_empty
++
++    return-object v0
++
++    :cond_empty
+@@ -934,0 +968,11 @@
++    const/16 v0, 0x584
++
++    if-ne p1, v0, :cond_0
++
++    invoke-static {p1, p2, p3}, Lcom/jmgo/setting/recovery/OemSoundBinderClient;->setTvValue(III)Z
++
++    move-result v0
++
++    return v0
++
++    :cond_0
+@@ -1061 +1105 @@
+-    .locals 1
++    .locals 2
+@@ -1063 +1107,21 @@
+-    const/4 v0, 0x0
++    const/16 v0, 0x561
++
++    if-eq p1, v0, :cond_ok
++
++    const/16 v0, 0x564
++
++    if-eq p1, v0, :cond_ok
++
++    const/16 v0, 0x585
++
++    if-ne p1, v0, :cond_no
++
++    :cond_ok
++    invoke-static {p1, p2}, Lcom/jmgo/setting/recovery/OemSoundBinderClient;->setTvString(ILjava/lang/String;)I
++
++    move-result v0
++
++    return v0
++
++    :cond_no
++    const/4 v0, -0x1

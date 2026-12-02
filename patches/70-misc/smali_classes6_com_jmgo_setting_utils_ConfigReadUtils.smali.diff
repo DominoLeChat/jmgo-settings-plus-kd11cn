@@ -1,0 +1,5 @@
+--- a/smali_classes6/com/jmgo/setting/utils/ConfigReadUtils.smali
++++ b/smali_classes6/com/jmgo/setting/utils/ConfigReadUtils.smali
+@@ -225 +225 @@
+-    invoke-static {p1}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
++    invoke-static {p1}, Lcom/jmgo/setting/recovery/SafeNum;->parseDouble(Ljava/lang/String;)D

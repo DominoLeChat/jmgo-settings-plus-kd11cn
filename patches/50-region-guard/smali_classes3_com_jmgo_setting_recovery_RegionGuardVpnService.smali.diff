@@ -1,0 +1,169 @@
+--- a/smali_classes3/com/jmgo/setting/recovery/RegionGuardVpnService.smali
++++ b/smali_classes3/com/jmgo/setting/recovery/RegionGuardVpnService.smali
+@@ -574,2 +574,3 @@
+-.method private resolve(Lcom/jmgo/setting/recovery/RegionGuardPackets$Query;)[B
+-    .locals 6
++# K2: forward non-region DNS queries to the network's own DNS servers first (public 1.1.1.1 / 8.8.8.8 only as fallback)
++.method static upstreams(Landroid/content/Context;)[Ljava/lang/String;
++    .locals 9
+@@ -577,2 +578,131 @@
+-    .line 107
+-    const-string v0, "8.8.8.8"
++    new-instance v0, Ljava/util/ArrayList;
++
++    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
++
++    :try_start_0
++    const-string v1, "connectivity"
++
++    invoke-virtual {p0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Landroid/net/ConnectivityManager;
++
++    invoke-virtual {v1}, Landroid/net/ConnectivityManager;->getAllNetworks()[Landroid/net/Network;
++
++    move-result-object v2
++
++    array-length v3, v2
++
++    const/4 v4, 0x0
++
++    :goto_net
++    if-ge v4, v3, :cond_done
++
++    aget-object v5, v2, v4
++
++    invoke-virtual {v1, v5}, Landroid/net/ConnectivityManager;->getNetworkCapabilities(Landroid/net/Network;)Landroid/net/NetworkCapabilities;
++
++    move-result-object v6
++
++    if-eqz v6, :cond_next
++
++    const/4 v7, 0x4
++
++    invoke-virtual {v6, v7}, Landroid/net/NetworkCapabilities;->hasTransport(I)Z
++
++    move-result v7
++
++    if-nez v7, :cond_next
++
++    const/16 v7, 0xc
++
++    invoke-virtual {v6, v7}, Landroid/net/NetworkCapabilities;->hasCapability(I)Z
++
++    move-result v7
++
++    if-eqz v7, :cond_next
++
++    invoke-virtual {v1, v5}, Landroid/net/ConnectivityManager;->getLinkProperties(Landroid/net/Network;)Landroid/net/LinkProperties;
++
++    move-result-object v6
++
++    if-eqz v6, :cond_next
++
++    invoke-virtual {v6}, Landroid/net/LinkProperties;->getDnsServers()Ljava/util/List;
++
++    move-result-object v6
++
++    invoke-interface {v6}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object v6
++
++    :goto_dns
++    invoke-interface {v6}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v7
++
++    if-eqz v7, :cond_next
++
++    invoke-interface {v6}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v7
++
++    check-cast v7, Ljava/net/InetAddress;
++
++    invoke-virtual {v7}, Ljava/net/InetAddress;->getHostAddress()Ljava/lang/String;
++
++    move-result-object v7
++
++    const-string v8, ":"
++
++    invoke-virtual {v7, v8}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
++
++    move-result v8
++
++    if-nez v8, :goto_dns
++
++    const-string v8, "10.111.222.1"
++
++    invoke-virtual {v8, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v8
++
++    if-nez v8, :goto_dns
++
++    invoke-virtual {v0, v7}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
++
++    move-result v8
++
++    if-nez v8, :goto_dns
++
++    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
++
++    move-result v8
++
++    const/4 p0, 0x2
++
++    if-ge v8, p0, :goto_dns
++
++    invoke-virtual {v0, v7}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++
++    goto :goto_dns
++
++    :cond_next
++    add-int/lit8 v4, v4, 0x1
++
++    goto :goto_net
++
++    :cond_done
++    :try_end_0
++    .catchall {:try_start_0 .. :try_end_0} :catchall_0
++
++    goto :goto_fallback
++
++    :catchall_0
++    move-exception v1
++
++    :goto_fallback
++    const-string v1, "8.8.8.8"
++
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+@@ -582 +712,22 @@
+-    filled-new-array {v0, v1}, [Ljava/lang/String;
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++
++    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
++
++    move-result v1
++
++    new-array v1, v1, [Ljava/lang/String;
++
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, [Ljava/lang/String;
++
++    return-object v0
++.end method
++
++.method private resolve(Lcom/jmgo/setting/recovery/RegionGuardPackets$Query;)[B
++    .locals 6
++
++    .line 107
++    invoke-static {p0}, Lcom/jmgo/setting/recovery/RegionGuardVpnService;->upstreams(Landroid/content/Context;)[Ljava/lang/String;
+@@ -589 +740 @@
+-    const/4 v2, 0x2
++    array-length v2, v0

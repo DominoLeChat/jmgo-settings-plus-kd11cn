@@ -1,0 +1,8 @@
+--- a/smali/com/jmgo/setting/module/system/SystemPage.smali
++++ b/smali/com/jmgo/setting/module/system/SystemPage.smali
+@@ -570 +570 @@
+-    invoke-virtual {p1, v4, v1}, Lcom/jmgo/setting/widget/ConfigLinearLayout;->setPageStyle(ZZ)V
++    invoke-virtual {p1, v4, v4}, Lcom/jmgo/setting/widget/ConfigLinearLayout;->setPageStyle(ZZ)V
+@@ -1168,0 +1169,2 @@
++    invoke-static {p0, p1}, Lcom/jmgo/setting/module/system/SystemPage$MqttOpen;->addTo(Lcom/jmgo/setting/module/system/SystemPage;Landroid/view/View;)V
++

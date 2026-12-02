@@ -1,0 +1,17 @@
+--- a/smali_classes6/com/jmgo/setting/module/video/advanced/color/DuvAdjustCfg.smali
++++ b/smali_classes6/com/jmgo/setting/module/video/advanced/color/DuvAdjustCfg.smali
+@@ -479 +479 @@
+-    invoke-static {p2}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
++    invoke-static {p2}, Lcom/jmgo/setting/recovery/SafeNum;->parseDouble(Ljava/lang/String;)D
+@@ -522 +522 @@
+-    invoke-static {p2}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
++    invoke-static {p2}, Lcom/jmgo/setting/recovery/SafeNum;->parseDouble(Ljava/lang/String;)D
+@@ -611 +611 @@
+-    invoke-static {p2}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
++    invoke-static {p2}, Lcom/jmgo/setting/recovery/SafeNum;->parseDouble(Ljava/lang/String;)D
+@@ -949 +949 @@
+-    invoke-static {v0}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
++    invoke-static {v0}, Lcom/jmgo/setting/recovery/SafeNum;->parseDouble(Ljava/lang/String;)D
+@@ -1035 +1035 @@
+-    invoke-static {v5}, Ljava/lang/Double;->parseDouble(Ljava/lang/String;)D
++    invoke-static {v5}, Lcom/jmgo/setting/recovery/SafeNum;->parseDouble(Ljava/lang/String;)D

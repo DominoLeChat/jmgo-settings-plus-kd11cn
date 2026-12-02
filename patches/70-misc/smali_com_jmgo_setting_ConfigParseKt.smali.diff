@@ -1,0 +1,67 @@
+--- a/smali/com/jmgo/setting/ConfigParseKt.smali
++++ b/smali/com/jmgo/setting/ConfigParseKt.smali
+@@ -1196 +1196 @@
+-    invoke-static {v0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    invoke-static {v0}, Lcom/jmgo/setting/recovery/SafeNum;->parseInt(Ljava/lang/String;)I
+@@ -1362 +1362 @@
+-    .locals 2
++    .locals 3
+@@ -1374 +1374 @@
+-    const-string v1, "get(\"jmgo.option.colorte\u2026 \"cool,nature,warm,user\")"
++    const-string v1, "K6Cct"
+@@ -1376 +1376,15 @@
+-    invoke-static {v0, v1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullExpressionValue(Ljava/lang/Object;Ljava/lang/String;)V
++    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    invoke-static {}, Lcom/jmgo/setting/recovery/FwGate;->ok()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_done
++
++    const-string v1, "advanced"
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
++
++    move-result v2
++
++    if-nez v2, :cond_done
+@@ -1377,0 +1392,9 @@
++    const-string v0, "cool,nature,warm,user,advanced"
++
++    const-string v1, "K6Cct"
++
++    const-string v2, "property lacks advanced: using firmware value cool,nature,warm,user,advanced"
++
++    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    :cond_done
+@@ -2013 +2036 @@
+-    invoke-static {v0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    invoke-static {v0}, Lcom/jmgo/setting/recovery/SafeNum;->parseInt(Ljava/lang/String;)I
+@@ -2137 +2160 @@
+-    invoke-static {p0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    invoke-static {p0}, Lcom/jmgo/setting/recovery/SafeNum;->parseInt(Ljava/lang/String;)I
+@@ -2592 +2615 @@
+-    invoke-static {p0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    invoke-static {p0}, Lcom/jmgo/setting/recovery/SafeNum;->parseInt(Ljava/lang/String;)I
+@@ -2769 +2792 @@
+-    invoke-static {v0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    invoke-static {v0}, Lcom/jmgo/setting/recovery/SafeNum;->parseInt(Ljava/lang/String;)I
+@@ -3324 +3347 @@
+-    invoke-static {p0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    invoke-static {p0}, Lcom/jmgo/setting/recovery/SafeNum;->parseInt(Ljava/lang/String;)I
+@@ -3700 +3723 @@
+-    invoke-static {v0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    invoke-static {v0}, Lcom/jmgo/setting/recovery/SafeNum;->parseInt(Ljava/lang/String;)I
+@@ -4158,0 +4182,10 @@
++
++    move-result v0
++
++    return v0
++.end method
++
++.method public static final parseSupportDaper()Z
++    .locals 1
++
++    invoke-static {}, Lcom/jmgo/setting/recovery/FwGate;->ok()Z

@@ -1,0 +1,5 @@
+--- a/smali_classes6/com/jmgo/setting/module/video/advanced/brightness/PictureBrightSettingsCfg$onViewCreated$1.smali
++++ b/smali_classes6/com/jmgo/setting/module/video/advanced/brightness/PictureBrightSettingsCfg$onViewCreated$1.smali
+@@ -154,0 +155,2 @@
++    invoke-static {p2}, Lcom/jmgo/setting/recovery/AutoRestore;->userSet(I)V
++

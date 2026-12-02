@@ -1,0 +1,10 @@
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -1739 +1739 @@
+-    <string name="three_dimension_mode_blue_ray">Blu-ray 3D</string>
++    <string name="three_dimension_mode_blue_ray">Frame Packing (Blu-ray 3D)</string>
+@@ -2196,0 +2197,4 @@
++    <string name="dynamic_aperture_title">Dynamic Aperture (experimental)</string>
++    <string name="dynamic_aperture_summary">EXPERIMENTAL on this model. Moves the iris motor automatically with picture brightness (the motor has no end stops) and turns AI Dynamic Black on or off. Off by default; cannot be used together with Contrast Auto. Use at your own risk.</string>
++    <string name="extrme_speed_memc">Extreme Speed MEMC</string>
++    <string name="toast_extrme_speed_memc">After activation, the resolution will be adjusted to 1080P; this feature is mutually exclusive with features such as rainbow pattern elimination, high refresh rate, and low latency</string>

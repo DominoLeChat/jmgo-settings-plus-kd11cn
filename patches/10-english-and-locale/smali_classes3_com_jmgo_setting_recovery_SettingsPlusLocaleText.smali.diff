@@ -1,0 +1,69 @@
+--- a/smali_classes3/com/jmgo/setting/recovery/SettingsPlusLocaleText.smali
++++ b/smali_classes3/com/jmgo/setting/recovery/SettingsPlusLocaleText.smali
+@@ -4037 +4037 @@
+-    .locals 3
++    .locals 1
+@@ -4039,62 +4039 @@
+-    .line 7
+-    :try_start_0
+-    invoke-static {}, Landroid/content/res/Resources;->getSystem()Landroid/content/res/Resources;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+-
+-    move-result-object v0
+-
+-    .line 8
+-    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
+-
+-    const/16 v2, 0x18
+-
+-    if-lt v1, v2, :cond_0
+-
+-    invoke-virtual {v0}, Landroid/content/res/Configuration;->getLocales()Landroid/os/LocaleList;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v1}, Landroid/os/LocaleList;->isEmpty()Z
+-
+-    move-result v1
+-
+-    if-nez v1, :cond_0
+-
+-    invoke-virtual {v0}, Landroid/content/res/Configuration;->getLocales()Landroid/os/LocaleList;
+-
+-    move-result-object v0
+-
+-    const/4 v1, 0x0
+-
+-    invoke-virtual {v0, v1}, Landroid/os/LocaleList;->get(I)Ljava/util/Locale;
+-
+-    move-result-object v0
+-
+-    return-object v0
+-
+-    .line 9
+-    :cond_0
+-    iget-object v1, v0, Landroid/content/res/Configuration;->locale:Ljava/util/Locale;
+-
+-    if-eqz v1, :cond_1
+-
+-    iget-object v0, v0, Landroid/content/res/Configuration;->locale:Ljava/util/Locale;
+-    :try_end_0
+-    .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
+-
+-    return-object v0
+-
+-    .line 10
+-    :catch_0
+-    move-exception v0
+-
+-    :cond_1
+-    nop
+-
+-    .line 11
+-    invoke-static {}, Ljava/util/Locale;->getDefault()Ljava/util/Locale;
+-
+-    move-result-object v0
++    sget-object v0, Ljava/util/Locale;->ENGLISH:Ljava/util/Locale;

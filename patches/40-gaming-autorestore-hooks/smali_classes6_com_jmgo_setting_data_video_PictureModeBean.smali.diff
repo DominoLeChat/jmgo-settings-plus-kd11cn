@@ -1,0 +1,8 @@
+--- a/smali_classes6/com/jmgo/setting/data/video/PictureModeBean.smali
++++ b/smali_classes6/com/jmgo/setting/data/video/PictureModeBean.smali
+@@ -703 +703 @@
+-    invoke-static {v1}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    invoke-static {v1}, Lcom/jmgo/setting/recovery/SafeNum;->parseInt(Ljava/lang/String;)I
+@@ -879 +879 @@
+-    invoke-static {v1}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    invoke-static {v1}, Lcom/jmgo/setting/recovery/SafeNum;->parseInt(Ljava/lang/String;)I

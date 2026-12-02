@@ -1,0 +1,5 @@
+--- a/res/values-en/strings.xml
++++ b/res/values-en/strings.xml
+@@ -1059 +1059 @@
+-    <string name="three_dimension_mode_blue_ray">Blu-ray 3D</string>
++    <string name="three_dimension_mode_blue_ray">Frame Packing (Blu-ray 3D)</string>

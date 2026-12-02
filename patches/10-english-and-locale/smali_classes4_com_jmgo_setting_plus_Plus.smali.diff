@@ -1,0 +1,38 @@
+--- a/smali_classes4/com/jmgo/setting/plus/Plus.smali
++++ b/smali_classes4/com/jmgo/setting/plus/Plus.smali
+@@ -1393,0 +1394,35 @@
++    const/4 v3, 0x1
++
++    if-ne p1, v3, :cond_l1go
++
++    invoke-static {}, Lcom/jmgo/setting/recovery/FwGate;->ok()Z
++
++    move-result v3
++
++    if-eqz v3, :cond_l1go
++
++    sget-object v3, Lcom/jmgo/setting/plus/Plus;->app:Landroid/content/Context;
++
++    if-eqz v3, :cond_l1go
++
++    invoke-static {v3}, Lcom/jmgo/systemlibrary/projector/ApiDlpManager;->getInstance(Landroid/content/Context;)Lcom/jmgo/systemlibrary/projector/ApiDlpManager;
++
++    move-result-object v3
++
++    const/16 v4, 0x214
++
++    invoke-virtual {v3, v4}, Lcom/jmgo/systemlibrary/projector/ApiDlpManager;->get(I)I
++
++    move-result v3
++
++    const/4 v4, 0x1
++
++    if-ne v3, v4, :cond_l1go
++
++    const-string v3, "Contrast Auto cannot be turned on while Dynamic Aperture is on. Turn Dynamic Aperture off first."
++
++    invoke-static {v3}, Lcom/jmgo/setting/recovery/K2Notice;->show(Ljava/lang/String;)V
++
++    return v4
++
++    :cond_l1go

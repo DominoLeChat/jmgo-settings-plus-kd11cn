@@ -1,0 +1,16 @@
+--- a/smali/com/jmgo/setting/App.smali
++++ b/smali/com/jmgo/setting/App.smali
+@@ -452 +452,5 @@
+-    .locals 0
++    .locals 1
++
++    sget-object v0, Ljava/util/Locale;->ENGLISH:Ljava/util/Locale;
++
++    invoke-static {v0}, Ljava/util/Locale;->setDefault(Ljava/util/Locale;)V
+@@ -559 +562,0 @@
+-    invoke-static {p0}, Lcom/jmgo/setting/recovery/SettingsPlusKeyboardActivation;->schedule(Landroid/content/Context;)V
+@@ -581,0 +585,4 @@
++
++    invoke-static {p0}, Lcom/jmgo/setting/recovery/AutoRestore;->start(Landroid/content/Context;)V
++
++    invoke-static {p0}, Lcom/jmgo/setting/mqtt/MqttService;->start(Landroid/content/Context;)V

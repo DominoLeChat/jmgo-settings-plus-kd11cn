@@ -1,0 +1,5 @@
+--- a/smali/com/jmgo/setting/module/usual/ZoomAndRotateModeCfgKt.smali
++++ b/smali/com/jmgo/setting/module/usual/ZoomAndRotateModeCfgKt.smali
+@@ -514 +514 @@
+-    invoke-static {v1}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
++    invoke-static {v1}, Lcom/jmgo/setting/recovery/SafeNum;->valueOfInt(Ljava/lang/String;)Ljava/lang/Integer;

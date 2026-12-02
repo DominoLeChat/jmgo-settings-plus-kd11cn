@@ -1,0 +1,8 @@
+--- a/smali/com/jmgo/setting/LifecycleDialog.smali
++++ b/smali/com/jmgo/setting/LifecycleDialog.smali
+@@ -2718 +2718 @@
+-    invoke-static {v0, v2}, Lcom/jmgo/setting/recovery/SupportNavBridge;->insert(Lcom/jmgo/setting/LifecycleDialog;Ljava/util/List;)V
++    invoke-static {v0, v2}, Lcom/jmgo/setting/recovery/NavOrderBridge;->insert(Lcom/jmgo/setting/LifecycleDialog;Ljava/util/List;)V
+@@ -8536 +8536 @@
+-    invoke-static {p0, v4}, Lcom/jmgo/setting/recovery/SupportNavBridge;->insert(Lcom/jmgo/setting/LifecycleDialog;Ljava/util/List;)V
++    invoke-static {p0, v4}, Lcom/jmgo/setting/recovery/NavOrderBridge;->insert(Lcom/jmgo/setting/LifecycleDialog;Ljava/util/List;)V

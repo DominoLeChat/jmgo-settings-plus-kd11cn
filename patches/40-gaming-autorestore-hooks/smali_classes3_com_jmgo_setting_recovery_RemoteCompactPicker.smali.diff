@@ -1,0 +1,12 @@
+--- a/smali_classes3/com/jmgo/setting/recovery/RemoteCompactPicker.smali
++++ b/smali_classes3/com/jmgo/setting/recovery/RemoteCompactPicker.smali
+@@ -5226,0 +5227,9 @@
++    .line 752
++    const v4, 0x7f0807d5
++
++    const-string v2, "__quick.gaming_mode__"
++
++    const-string v3, "Gaming mode ON/OFF"
++
++    invoke-direct {v6, v7, v2, v3, v4}, Lcom/jmgo/setting/recovery/RemoteCompactPicker;->customAction(Landroid/widget/GridLayout;Ljava/lang/String;Ljava/lang/String;I)V
++

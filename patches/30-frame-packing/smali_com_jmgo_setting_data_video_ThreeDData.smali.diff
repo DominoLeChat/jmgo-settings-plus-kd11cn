@@ -1,0 +1,28 @@
+--- a/smali/com/jmgo/setting/data/video/ThreeDData.smali
++++ b/smali/com/jmgo/setting/data/video/ThreeDData.smali
+@@ -503,0 +504,25 @@
++    # C: explique un refus du backend pour Frame Packing (AUTO), sans rien forcer
++    iget-object v0, p0, Lcom/jmgo/setting/data/video/ThreeDData;->threeDBean:Lcom/jmgo/setting/data/video/ThreeDBean;
++
++    iget-boolean v0, v0, Lcom/jmgo/setting/data/video/ThreeDBean;->lastSetAccepted:Z
++
++    if-nez v0, :cond_fp_ok
++
++    sget-object v0, Lcom/jmgo/systemlibrary/tv/ApiTVManager$SYS_ENUM_3D_MODE;->AUTO:Lcom/jmgo/systemlibrary/tv/ApiTVManager$SYS_ENUM_3D_MODE;
++
++    if-ne p1, v0, :cond_fp_ok
++
++    iget-object v0, p0, Lcom/jmgo/setting/data/video/ThreeDData;->context:Landroid/content/Context;
++
++    const-string v1, "Frame Packing (Blu-ray 3D) was not accepted by the system. A compatible Blu-ray 3D source may be required."
++
++    const/4 v2, 0x1
++
++    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
++
++    :cond_fp_ok
++
