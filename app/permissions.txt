@@ -3,8 +3,6 @@
 #
 # Foreground app for the MQTT "current app" sensor (read only; unused while MQTT is off).
 appops set {pkg} GET_USAGE_STATS allow
-# Keep the background service (AutoRestore of AI DBL / dynamic iris, MQTT) alive in standby.
-dumpsys deviceidle whitelist +{pkg}
 #
 # Optional, OFF by default: open Settings+ with the remote's settings key. Users enable it themselves in
 # Accessibility, or uncomment (this replaces any other enabled accessibility service):

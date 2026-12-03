@@ -65,14 +65,16 @@ MODULE="$ROOT/modules/update"
 if [ "$UPDATE_MODULE" = 1 ] && [ -d "$MODULE/src/java" ]; then
   echo "update module: included ($MODULE)"
   SRC_DIRS+=("$MODULE/src/java")
-  python3 -I - "$MANIFEST" <<'PY'
-import sys
-p = sys.argv[1]; s = open(p).read()
-s = s.replace('<!-- UPDATE_MODULE_PERMISSIONS -->', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>')
-s = s.replace('<!-- UPDATE_MODULE_COMPONENTS -->', '''<activity android:name="com.jmgo.setting.update.UpdateActivity" android:exported="false" android:label="Updates &amp; backup"/>
-        <receiver android:name="com.jmgo.setting.update.InstallStatusReceiver" android:exported="false"/>
-        <receiver android:name="com.jmgo.setting.update.UpdateCommandReceiver" android:exported="true"
-            android:permission="android.permission.DUMP"/>''')
+  # The module ships its own manifest fragments; permissions already declared by the app are not repeated.
+  python3 -I - "$MANIFEST" "$MODULE/manifest-permissions.xml" "$MODULE/manifest-components.xml" <<'PY'
+import sys, os
+p, perms, comps = sys.argv[1:4]
+s = open(p).read()
+def frag(f):
+    return open(f).read().strip() if os.path.isfile(f) else ""
+keep = [l for l in frag(perms).splitlines() if l.strip() and l.strip() not in s]
+s = s.replace('<!-- UPDATE_MODULE_PERMISSIONS -->', "\n    ".join(l.strip() for l in keep))
+s = s.replace('<!-- UPDATE_MODULE_COMPONENTS -->', frag(comps))
 open(p, 'w').write(s)
 PY
 else
