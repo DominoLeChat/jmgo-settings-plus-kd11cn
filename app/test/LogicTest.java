@@ -1,4 +1,8 @@
 import org.settingsplus.core.Backends;
+import org.settingsplus.extra.EqProfiles;
+import org.settingsplus.extra.VolumeSteps;
+import java.util.ArrayList;
+import java.util.List;
 import org.settingsplus.core.Item;
 import org.settingsplus.hw.Device;
 import org.settingsplus.hw.Middleware;
@@ -39,6 +43,19 @@ public class LogicTest {
         check(Backends.formatDuv(-12).equals("-0.012") && Backends.formatDuv(0).equals("0.0") && Backends.formatDuv(32).equals("0.032"), "duv formatted");
         Item g = new Item("g", Item.Type.SLIDER, "Gain").scale(10, 1);
         check(g.label(15).equals("1.5"), "scaled label");
+        check(VolumeSteps.nativeFor(0) == 0 && VolumeSteps.nativeFor(1) == 4 && VolumeSteps.nativeFor(4) == 4 && VolumeSteps.nativeFor(99) == 100, "fine volume native step");
+        check(VolumeSteps.gainDb(5) == -6f && VolumeSteps.gainDb(6) == -4f && VolumeSteps.gainDb(7) == -2f && VolumeSteps.gainDb(8) == 0f && VolumeSteps.gainDb(0) == 0f, "fine volume gain");
+        check(VolumeSteps.fromNative(37) == 36 && VolumeSteps.fromNative(38) == 40 && VolumeSteps.clamp(101) == 100, "fine volume from native");
+        boolean mono = true; float prev = -1;
+        for (int v = 1; v <= 100; v++) { float loud = VolumeSteps.nativeFor(v) + VolumeSteps.gainDb(v) * 0.5f; if (loud <= prev) mono = false; prev = loud; }
+        check(mono, "fine volume always louder going up");
+        List<String[]> pl = new ArrayList<>();
+        pl.add(new String[]{"Night", "-2|0|1|2|-3"}); pl.add(new String[]{"Voice", "0|0|3|3|0"});
+        List<String[]> back = EqProfiles.parse(EqProfiles.serialize(pl));
+        check(back.size() == 2 && back.get(1)[0].equals("Voice") && back.get(0)[1].equals("-2|0|1|2|-3"), "eq profiles round trip");
+        check(EqProfiles.parseBands("7|0|0|0|0") == null && EqProfiles.parseBands("0|0|0|0") == null && EqProfiles.parseBands("1|2|3|4|5")[4] == 5, "eq bands validated");
+        check(EqProfiles.validateName("a|b") != null && EqProfiles.validateName(" ") != null && EqProfiles.validateName("Cinema") == null, "eq profile names");
+        check(EqProfiles.parse("garbage").isEmpty(), "eq unknown format ignored");
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

@@ -7,7 +7,8 @@ AJ=""; for f in "${ANDROID_JAR:-}" "$ROOT/tools/android-34.jar" /usr/lib/android
 [ -n "$AJ" ] || { echo "android.jar not found (set ANDROID_JAR)" >&2; exit 1; }
 # logic (Device, Item only need android.jar stubs at compile time)
 javac -nowarn -encoding UTF-8 -cp "$AJ" -d "$O/logic" "$APP/src/org/settingsplus/hw/Device.java" "$APP/src/org/settingsplus/hw/Middleware.java" \
-  "$APP/src/org/settingsplus/core/Item.java" "$APP/src/org/settingsplus/core/Page.java" "$APP/src/org/settingsplus/core/Backends.java" "$HERE/LogicTest.java"
+  "$APP/src/org/settingsplus/core/Item.java" "$APP/src/org/settingsplus/core/Page.java" "$APP/src/org/settingsplus/core/Backends.java" \
+  "$APP/src/org/settingsplus/extra/VolumeSteps.java" "$APP/src/org/settingsplus/extra/EqProfiles.java" "$HERE/LogicTest.java"
 java -cp "$O/logic:$AJ" LogicTest
 # MQTT client (same test as the original module, run against this app's copy of the client)
 mkdir -p "$O/mqtt"

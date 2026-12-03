@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Settings+</string>
-    <string name="settings_key_label">Settings+ settings key</string>
-    <string name="settings_key_description">Opens Settings+ when you press the settings key of the remote. It only reacts to that key and does not read the screen.</string>
+    <string name="settings_key_label">Settings+ remote keys</string>
+    <string name="settings_key_description">Opens Settings+ with the settings key of the remote and, if you turn on fine volume, handles the volume keys. It only sees key presses and does not read the screen.</string>
 </resources>
