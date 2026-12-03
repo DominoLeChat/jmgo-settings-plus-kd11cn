@@ -17,6 +17,9 @@ public final class UpdateConfig {
      */
     public static final String REPO = "";
 
+    /** Prefix of the channel file names: "" for the stand-alone app, "l11-" for the patched original app (set by l11/build.sh). */
+    public static final String CHANNEL_PREFIX = "";
+
     public static final String STABLE = "stable", ALPHA = "alpha";
     public static final String CHANNELS_TAG = "channels";
 
@@ -39,6 +42,6 @@ public final class UpdateConfig {
 
     public static String channelUrl(String channel) {
         if (!STABLE.equals(channel) && !ALPHA.equals(channel)) throw new IllegalArgumentException("unknown channel");
-        return downloadBase() + CHANNELS_TAG + "/" + channel + ".properties";
+        return downloadBase() + CHANNELS_TAG + "/" + CHANNEL_PREFIX + channel + ".properties";
     }
 }

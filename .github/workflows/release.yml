@@ -10,7 +10,7 @@ on:
   push:
     branches: [main]
     paths: ['app/VERSION', '.github/workflows/release.yml']
-    tags: ['v*']
+    tags: ['v*', '!v*-l11-*']   # the L11 line has its own workflow (release-l11.yml)
   workflow_dispatch:   # manual re-run on the current main (Actions > release > Run workflow)
 permissions:
   contents: write
