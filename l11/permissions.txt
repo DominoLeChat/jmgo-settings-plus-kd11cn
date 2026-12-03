@@ -1,0 +1,15 @@
+# Commands run after installing Settings+ L11 (the patched original settings app), one `adb shell` command per line.
+# {pkg} is the application id (com.jmgo.setting.clone). Lines starting with # are skipped.
+# Foreground app for the MQTT "current app" sensor (read only; unused while MQTT is off).
+appops set {pkg} GET_USAGE_STATS allow
+# Screensaver delay and other system settings written by the menu.
+appops set {pkg} WRITE_SETTINGS allow
+pm grant {pkg} android.permission.WRITE_SECURE_SETTINGS
+# Settings menu drawn over the picture (overlay panel) and the video dimmer.
+appops set {pkg} SYSTEM_ALERT_WINDOW allow
+# Files received from a phone and settings backups.
+pm grant {pkg} android.permission.WRITE_EXTERNAL_STORAGE
+pm grant {pkg} android.permission.READ_EXTERNAL_STORAGE
+# In-app updates: allow Settings+ to install packages ("Install unknown apps"); the second line is the same switch by its number.
+appops set {pkg} REQUEST_INSTALL_PACKAGES allow
+appops set {pkg} 66 allow

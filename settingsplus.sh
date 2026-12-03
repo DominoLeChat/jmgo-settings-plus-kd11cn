@@ -8,6 +8,9 @@
 #   ./settingsplus.sh <projector IP> --check         read-only: show what would happen
 #   ./settingsplus.sh <projector IP> --backup        copy the app's settings to ./backups/
 #   ./settingsplus.sh <projector IP> --restore FILE  put a backup back
+#   ./settingsplus.sh <projector IP> --l11           install the patched ORIGINAL settings app (identical to the tested L11) from the
+#                                                    latest release; add --alpha for test releases, or --build to make it
+#                                                    on this computer from your own projector's settings app
 #   ./settingsplus.sh <projector IP> --build         developers: build from this folder and sign with your own key
 #                                                    (~/.settingsplus/); such a build cannot take in-app updates
 #   other options: --update (first refresh this folder from git)  --force-firmware (other firmware, at your own risk)
@@ -29,17 +32,21 @@ if [ -z "$REPO" ] && command -v git >/dev/null; then
   REPO=$(git -C "$ROOT" remote get-url origin 2>/dev/null | sed -nE 's#^(https://github\.com/|git@github\.com:)([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)$#\2#p' | sed 's/\.git$//' || true); fi
 FROM="${SETTINGSPLUS_FROM:-}"   # tests/offline: a folder holding <channel>.properties and the APK, instead of GitHub
 
-usage(){ sed -n 2,18p "$0"; exit 2; }
+usage(){ sed -n 2,21p "$0"; exit 2; }
 IP="${1:-}"; [ -n "$IP" ] && [ "${IP#-}" = "$IP" ] || usage; shift; PORT=""
 if [[ "$IP" =~ ^([^:]+):([0-9]+)$ ]]; then IP="${BASH_REMATCH[1]}"; PORT="${BASH_REMATCH[2]}"; fi   # host:port
 [[ "${1:-}" =~ ^[0-9]+$ ]] && { PORT="$1"; shift; }
+L11=0 CHPFX=""
 MODE=install RESTORE="" FORCEFW=0 FETCHED=0 SRC=release CH=stable UPDATE=0 KEYSVC=1
 ARGS=("$@")
 while [ $# -gt 0 ]; do case "$1" in
   --check) MODE=check; shift;; --backup) MODE=backup; shift;;
   --restore) MODE=restore; RESTORE="${2:-}"; [ -n "$RESTORE" ] || usage; shift 2;;
   --alpha) CH=alpha; shift;; --build) SRC=build; shift;; --update) UPDATE=1; shift;;
-  --force-firmware) FORCEFW=1; shift;; --no-settings-key) KEYSVC=0; shift;; --fetched) FETCHED=1; shift;; *) echo "unknown option $1" >&2; usage;; esac; done
+  --force-firmware) FORCEFW=1; shift;; --no-settings-key) KEYSVC=0; shift;; --l11) L11=1; shift;; --fetched) FETCHED=1; shift;; *) echo "unknown option $1" >&2; usage;; esac; done
+
+if [ "$L11" = 1 ]; then   # the patched ORIGINAL settings app (identical to the tested L11) instead of the stand-alone app
+  PKG=com.jmgo.setting.clone; CHPFX=l11-; KEYSVC=0; RCV="$PKG/com.jmgo.setting.update.UpdateCommandReceiver"; EXT="/sdcard/Android/data/$PKG/files/backups"; fi
 
 say(){ printf '\n== %s\n' "$*"; }; die(){ echo "ERROR: $*" >&2; exit 1; }
 sha256(){ if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
@@ -129,8 +136,8 @@ fetch(){ # name dst maxbytes [tag]
   curl -fsSL --proto '=https' --max-filesize "$3" --retry 3 -o "$2" "https://github.com/$REPO/releases/download/$4/$1" \
     || die "cannot download $1 (no release published yet, or no internet)"; }
 release_apk(){
-  mkdir -p "$OUT/release"; local m="$OUT/release/$CH.properties"
-  say "latest $CH release"; fetch "$CH.properties" "$m" 16384 channels
+  mkdir -p "$OUT/release"; local m="$OUT/release/$CHPFX$CH.properties"
+  say "latest $CH release"; fetch "$CHPFX$CH.properties" "$m" 16384 channels
   get(){ grep -m1 -E "^$1=" "$m" | cut -d= -f2- | tr -d '\r' | sed 's/[[:space:]]*$//' || true; }
   want(){ local v; v=$(get "$2"); [[ "$v" =~ ^$3$ ]] || die "channel file: invalid or missing '$2'"; printf -v "$1" '%s' "$v"; }   # var key regex
   [ "$(get format)" = 1 ] || die "channel file: unsupported format"; [ "$(get channel)" = "$CH" ] || die "channel file: wrong channel"
@@ -150,7 +157,8 @@ release_apk(){
 
 # ---- 2b. local build (developers) ---------------------------------------------------------------------------
 build_apk(){
-  read -r VN VC < "$APPDIR/VERSION" 2>/dev/null || die "app/VERSION not found: run this from the Settings+ folder"
+  local VF="$APPDIR/VERSION"; [ "$L11" = 1 ] && VF="$ROOT/l11/VERSION"
+  read -r VN VC < "$VF" 2>/dev/null || die "app/VERSION not found: run this from the Settings+ folder"
   echo "Settings+ $VN (version code $VC), built from this folder"
   [ "$MODE" = check ] && return 0
   if [ -n "$INSTALLED" ] && [ "$VC" -lt "$INSTALLED" ]; then die "the installed Settings+ ($INSTALLED) is newer than this folder ($VC). Run with --update"; fi
@@ -170,6 +178,17 @@ build_apk(){
       -storepass:env SETTINGSPLUS_KS_PASS >/dev/null 2>&1 || die "keytool could not create the key"
     chmod 600 "$KEYDIR/key.jks"
     echo "Created $KEYDIR/key.jks. Back up this folder: builds signed with another key cannot update this one."
+  fi
+  if [ "$L11" = 1 ]; then
+    say "get the L11 build inputs"; mkdir -p "$OUT/l11dl"
+    fetch l11-inputs.tar.xz "$OUT/l11dl/l11-inputs.tar.xz" 104857600 l11-inputs
+    fetch l11-inputs.tar.xz.sha256 "$OUT/l11dl/l11-inputs.tar.xz.sha256" 4096 l11-inputs
+    [ "$(sha256 "$OUT/l11dl/l11-inputs.tar.xz")" = "$(cut -d' ' -f1 "$OUT/l11dl/l11-inputs.tar.xz.sha256")" ] || die "build inputs: SHA-256 mismatch"
+    rm -rf "$OUT/l11-inputs"; tar -xJf "$OUT/l11dl/l11-inputs.tar.xz" -C "$OUT/l11dl" && rm -rf "$OUT/l11in" && mv "$OUT/l11dl/l11-inputs" "$OUT/l11in"
+    say "build Settings+ L11 $VN on this computer (about 2 minutes; the result is checked against the tested L11)"
+    "$ROOT/l11/build.sh" --stock "$STOCK" --inputs "$OUT/l11in" --out "$OUT/l11build" --repo "${REPO:-}" \
+      --keystore "$KEYDIR/key.jks" --ks-alias settingsplus --ks-pass "file:$KEYDIR/key.pass" || die "build failed (see the messages above)"
+    APK=$(ls -t "$OUT"/l11build/SettingsPlus-L11-*.apk 2>/dev/null | head -1 || true); [ -n "$APK" ] || die "the build produced no APK"; return 0
   fi
   say "build Settings+ $VN on this computer"
   mkdir -p "$OUT/app"; rm -f "$OUT"/app/SettingsPlus-*.apk
@@ -211,7 +230,7 @@ fi
 
 # ---- 4. permissions (one adb shell command per line of app/permissions.txt; {pkg} = app id) ----------------
 say "grant permissions"
-PERMS="$APPDIR/permissions.txt"; ok=0; bad=0
+PERMS="$APPDIR/permissions.txt"; [ "$L11" = 1 ] && PERMS="$ROOT/l11/permissions.txt"; ok=0; bad=0
 ALLOWED='^(dumpsys deviceidle whitelist \+[A-Za-z0-9_.]+|pm grant [A-Za-z0-9_.]+ [A-Za-z0-9_.]+|appops set [A-Za-z0-9_.]+ [A-Za-z0-9_]+ (allow|ignore|deny|default)|settings put (secure|global|system) [A-Za-z0-9_.]+ [A-Za-z0-9_.:/-]+)$'
 if [ -f "$PERMS" ]; then
   while IFS= read -r line || [ -n "$line" ]; do

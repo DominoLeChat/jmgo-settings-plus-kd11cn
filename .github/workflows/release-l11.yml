@@ -1,0 +1,72 @@
+# Builds, signs and publishes Settings+ L11 (the patched ORIGINAL settings app, identical to the tested L11 plus the in-app
+# updater) when l11/VERSION changes on main, or by hand. Tag = "v" + version name (e.g. v1.0.0-l11-alpha.1).
+# Inputs come from the fixed pre-release "l11-inputs" (delta, overlay, checkpoints, original settings app 8.1.1158).
+# Versions whose name contains "alpha" go to the alpha channel only; others to stable and alpha. Channel files are
+# l11-stable.properties / l11-alpha.properties on the "channels" pre-release.
+# Secrets: same as release.yml (SETTINGSPLUS_KEYSTORE_B64, SETTINGSPLUS_KS_PASS). The key is deleted at the end.
+name: release-l11
+on:
+  push:
+    branches: [main]
+    paths: ['l11/VERSION', '.github/workflows/release-l11.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version
+        run: |
+          read -r VN VC < l11/VERSION
+          TAG="v$VN"; echo "TAG=$TAG" >> "$GITHUB_ENV"
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "Release $TAG already exists: nothing to do."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
+          case "$VN" in *alpha*) CHANNELS=alpha; PRE=--prerelease;; *) CHANNELS="stable alpha"; PRE="";; esac
+          { echo "CHANNELS=$CHANNELS"; echo "PRE=$PRE"; } >> "$GITHUB_ENV"
+          for ch in stable alpha; do
+            if gh release download channels -p "l11-$ch.properties" -O "/tmp/old-$ch" -R "$GITHUB_REPOSITORY" 2>/dev/null; then
+              old=$(sed -n 's/^versionCode=//p' "/tmp/old-$ch")
+              if [ "$VC" -le "${old:-0}" ] && [[ " $CHANNELS " == *" $ch "* ]]; then echo "::error::versionCode $VC is not higher than the $ch channel's $old"; exit 1; fi
+            fi
+          done
+      - name: Tools
+        if: env.SKIP != '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt unzip git python3 xz-utils
+          ./setup.sh
+      - name: Get the inputs
+        if: env.SKIP != '1'
+        run: |
+          mkdir -p in && gh release download l11-inputs -D in -R "$GITHUB_REPOSITORY"
+          (cd in && sha256sum -c l11-inputs.tar.xz.sha256 && tar -xJf l11-inputs.tar.xz)
+      - name: Build, check 1:1 and sign
+        if: env.SKIP != '1'
+        env:
+          KS_B64: ${{ secrets.SETTINGSPLUS_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.SETTINGSPLUS_KS_PASS }}
+        run: |
+          [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] || { echo "::error::signing secrets are missing"; exit 1; }
+          umask 077; printf '%s' "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/key.p12"
+          keytool -list -keystore "$RUNNER_TEMP/key.p12" -storetype PKCS12 -storepass:env KS_PASS -alias settingsplus | grep -i fingerprint \
+            || { echo "::error::the signing secrets do not open the keystore"; exit 1; }
+          l11/build.sh --stock in/original-settings-8.1.1158.apk --inputs in/l11-inputs --out "$GITHUB_WORKSPACE/out" \
+            --keystore "$RUNNER_TEMP/key.p12" --ks-alias settingsplus --ks-pass env:KS_PASS --repo "$GITHUB_REPOSITORY" | tee out.log
+          rm -f "$RUNNER_TEMP/key.p12"; grep -q "RESULT: 1:1 reproduction of L11 confirmed" out.log
+      - name: Publish release and channels
+        if: env.SKIP != '1'
+        run: |
+          APK=$(ls out/SettingsPlus-L11-*.apk); NOTES="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+          sed "s#@REPO@#$GITHUB_REPOSITORY#; s#@TAG@#$TAG#" l11/install-l11.sh > out/install-l11.sh
+          gh release create "$TAG" "$APK" out/install-l11.sh $PRE --target "$GITHUB_SHA" --title "Settings+ L11 ${TAG#v}" --generate-notes -R "$GITHUB_REPOSITORY"
+          gh release view channels -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create channels --prerelease --title "Update channels (used by the app, do not delete)" --notes "Channel files tell Settings+ which release to install." -R "$GITHUB_REPOSITORY"
+          for ch in $CHANNELS; do
+            scripts/make_channel_file.sh "$APK" "$TAG" "$ch" --out out/channels --notes "$NOTES"
+            mv "out/channels/$ch.properties" "out/channels/l11-$ch.properties"
+            gh release upload channels "out/channels/l11-$ch.properties" --clobber -R "$GITHUB_REPOSITORY"
+          done

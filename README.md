@@ -31,6 +31,15 @@ Settings+ opens as a panel on the left of the screen, over the video or app in f
 
 Full list, including what is not available yet: [docs/FEATURES.md](docs/FEATURES.md).
 
+## Settings+ L11: the original settings app, translated and extended
+
+Besides the stand-alone app above, this repository can install **Settings+ L11**: your projector's own settings app (package `com.jmgo.setting.x`, version 8.1.1158) turned into an English app with the extra features, installed as a second app (`com.jmgo.setting.clone`) next to the original, which is never touched. It has everything the stand-alone app lists above and keeps the original app's own pages, including the **dynamic iris**, the overlay panel, the settings key and Region Guard.
+
+* **Ready-made APK, one command:** download `install-l11.sh` from the [latest L11 release](../../releases) (names start with `v…-l11-`) and run `bash install-l11.sh 192.168.x.y` (add `--alpha` for test releases). From a clone, the same is `./settingsplus.sh 192.168.x.y --l11`. It checks model and firmware, installs the signed APK and grants every permission, including *install unknown apps* so that the in-app updater works.
+* **Build it yourself from your own projector:** `./settingsplus.sh 192.168.x.y --l11 --build`. The script copies the original settings app from the projector, checks it is the supported version (SHA-256), downloads the build inputs, applies the delta and patches, **checks that the result is identical, file by file, to the tested L11**, signs it with a personal key (`~/.settingsplus/`) and installs it. About 2 minutes after the one-time tool setup (JDK 17 is installed by `./setup.sh`). A build signed with your own key cannot take in-app updates from the releases.
+* **Updates and backup:** the L11 build adds an "Updates & backup" icon (stable or alpha channel, settings saved before each update) and `settingsplus.sh --l11 --backup / --restore` on the computer.
+* Supported: model KD11CN, firmware 1.1.52.6, original settings app 8.1.1158 only. Details of the build: [l11/](l11/) and [docs/PATCH-BUILD.md](docs/PATCH-BUILD.md).
+
 ## What you need
 
 * A JMGO N5S Ultra Max, Chinese version (model **KD11CN**), with firmware **1.1.52.6**. The installer checks both.
@@ -96,10 +105,14 @@ Uninstall **Settings+** from the projector's app settings, or run `adb uninstall
 ## Credits and sources
 
 * Settings+ is a new app. It is inspired by the community "Settings+" modification of the original settings app (by Avlaak and rrrr44, testing by Yurilla) and contains none of its code.
-* The projector's interfaces were documented by studying the original settings app and the firmware. No JMGO code, resource or file is included in this repository.
+* The projector's interfaces were documented by studying the original settings app and the firmware. The stand-alone app contains no JMGO code. The L11 variant is built from the original settings app and a delta derived from it and from the community modification above (see the notice below).
 * Home Assistant integration follows the [MQTT discovery](https://www.home-assistant.io/integrations/mqtt/#mqtt-discovery) format.
 * JMGO is a trademark of its owner and is used only to name the compatible projector. Details: [NOTICE](NOTICE), [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## License
 
 Apache License 2.0 ([LICENSE](LICENSE)). The original JMGO software and firmware are not covered by it.
+
+## Legal notice
+
+Unofficial project, not affiliated with or endorsed by JMGO. JMGO and its software, firmware and trademarks belong to their owners. The L11 build inputs contain material derived from JMGO's settings app and from a community modification whose licence is unknown; they remain the property of their owners and are provided for personal use on your own projector, without warranty. If you are a rights holder and want something removed, open an issue and it will be taken down.
