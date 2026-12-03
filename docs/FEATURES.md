@@ -79,7 +79,9 @@ supports it but the app does not show it, *No*). **Settings+** = *Yes* (compiled
 | Home Assistant / MQTT (picture, light, gaming, 3D, sound, current app) | No | Yes, off by default |
 | Settings key opens Settings+ | No | Yes, off until enabled in Accessibility |
 | Remote keys: short and long press of the settings, colour, cast and karaoke keys open an app or a quick action | Partly (one app per colour key) | Yes, off until enabled in Accessibility |
-| Quick actions: gaming mode, MEMC level, next active input, brightness, smart brightness, iris steps, video dimmer, recent apps | No | Yes |
+| Quick actions: gaming mode, MEMC level, next active input, brightness, smart brightness, iris steps, video dimmer, recent apps, air mouse, send from phone | No | Yes |
+| Air mouse with the JMGO remote's motion sensor (calibration, speed; OK clicks, Back exits) | No | Yes, off until a key is given the action |
+| Send from phone: QR code, files to Download/SettingsPlus, text to the clipboard (local Wi-Fi, 10-minute session) | No | Yes, only while its screen is open |
 | Recent apps | No | Yes (needs the remote keys service) |
 | Outdoor weather for a chosen city (Open-Meteo, MET Norway fallback) | No | Yes, off until a city is set |
 | Save / restore picture and light settings | No | Yes |
@@ -99,8 +101,9 @@ only exist as code we cannot redistribute; each one needs a clean rewrite first.
 | Feature | Status |
 |---|---|
 | Region Guard | Not yet (in progress, approved by the maintainer) |
-| Air mouse | Not yet (in progress) |
-| Phone transfer, dashboard, night sound mode | Not yet (in progress) |
+| Air mouse | Rewritten (see Automation and system); to test on the projector |
+| Phone transfer | Rewritten as "Send from phone"; to test on the projector |
+| Dashboard, night sound mode | Not yet (in progress) |
 | Laser idle timer | Dropped (maintainer's choice) |
 | Temperature monitor and alerts (read only) | Not yet (in progress) |
 | Diagnostics upload | Never (sent data to a fixed server) |

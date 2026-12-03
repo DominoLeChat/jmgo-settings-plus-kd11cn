@@ -24,11 +24,11 @@ The original JMGO settings stay reachable from *System ▸ Original JMGO setting
 ## Build by hand
 
 ```
-./setup.sh                                    # JDK 17, build tools, android.jar
+./setup.sh                                    # JDK 17, build tools, android.jar, clang + lld
 app/build.sh --keystore my.jks --ks-alias my --ks-pass env:MY_KS_PASS --out "$PWD/out"
 adb install -r out/SettingsPlus-<version>.apk
 # then run each line of app/permissions.txt with `adb shell`, {pkg} = org.settingsplus.kd11cn
-app/test/run_tests.sh                         # logic tests + MQTT client test
+app/test/run_tests.sh                         # logic, air mouse, send-from-phone, native helper, MQTT client
 ```
 
 | Option | Meaning |
@@ -41,9 +41,17 @@ app/test/run_tests.sh                         # logic tests + MQTT client test
 
 Run builds from a normal directory: a `noexec` `/tmp` breaks `aapt2`.
 
+The air-mouse helper (`app/native/mouse_helper.c`, a tiny virtual mouse with no libc) is built with clang and lld when
+they are installed. Without them the build still succeeds and the air mouse draws its own pointer instead of using the
+system mouse pointer.
+
 ## Safety
 
 * Every write checks the model and firmware first, then the setting's own rules (for example, the dynamic
   iris refuses while Contrast Auto is on), then reads the value back.
 * Settings+ never writes fan, thermal, laser, protection or iris-motor values.
-* Optional features (MQTT, settings key) are off until you turn them on.
+* Optional features (MQTT, remote keys, air mouse, wireless ADB...) are off until you turn them on.
+* "Send from phone" only listens while its screen is open, on the local network, for at most 10 minutes, and only
+  accepts requests carrying the random key from the QR code.
+* The air-mouse helper runs as the system user (started by the projector's own system service), only creates a
+  virtual mouse, only accepts this app, and exits when the air mouse is turned off.
