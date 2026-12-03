@@ -13,6 +13,7 @@
 #  The signing key is generated on first run in ./keys (random password, git-ignored). It is YOUR key.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"; T="$ROOT/tools"
+. "$T/jdk17.sh"; pin_jdk17   # JDK 17 only (JDK 19+ changes the decoded tree, JDK 21 javac breaks d8 8.0.40)
 BASE_SHA256=b1140a1b4cbf7961da6673a89a8f3ce59994006da9ffb206ee9582566aa499d7
 BASE="" FROM_TREE="" OVERLAY="" FW="" OUT="$ROOT/out" VC=3862 VN="JMGO Settings+ L11" TREE_ONLY=0 JAVA=1
 while [ $# -gt 0 ]; do case "$1" in
@@ -24,7 +25,7 @@ if [ -z "$FROM_TREE" ]; then
   GOT=$(sha256sum "$BASE" | cut -d' ' -f1)
   [ "$GOT" = "$BASE_SHA256" ] || { echo "Base APK SHA-256 mismatch: got $GOT, expected $BASE_SHA256" >&2; exit 1; }
 fi
-AT="java -Djava.io.tmpdir=$OUT/tmp -jar $T/apktool_3.0.3.jar"; mkdir -p "$OUT/tmp"
+AT="java -Dfile.encoding=UTF-8 -Djava.io.tmpdir=$OUT/tmp -jar $T/apktool_3.0.3.jar"; mkdir -p "$OUT/tmp"
 FWARG=(); [ -n "$FW" ] && FWARG=(--frame-path "$FW")
 TREE="$OUT/tree"; rm -rf "$TREE"
 if [ -n "$FROM_TREE" ]; then echo "[1/8] using prepared tree $FROM_TREE (private layer-2 output)"; mkdir -p "$TREE"; cp -a "$FROM_TREE/." "$TREE/"

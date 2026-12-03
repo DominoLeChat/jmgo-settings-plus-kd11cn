@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Light setup (< 5 min): JDK, Android build tools, apktool, r8, android.jar.
+# Light setup (< 5 min): JDK 17 (required, see tools/jdk17.sh), Android build tools, apktool, r8, android.jar.
 # Network domains needed (allow-list for Claude Code on the web / CI):
 #   deb.debian.org  (or archive.ubuntu.com)  - apt packages
 #   github.com, objects.githubusercontent.com, release-assets.githubusercontent.com - apktool jar
@@ -12,10 +12,14 @@ R8_SHA=ab1379835c7d3e5f21f80347c3c81e2f762e0b9b02748ae5232c3afa14adf702
 PLAT_SHA=16fdb74c55e59ae3ef52def135aec713508467bd56d7dabcd8c9be31fa8b20f3
 ANDROID_JAR_SHA=6cea1df3efb77103ac3e2beb9bf4718964b0e0869ab16d39d29d5cbae1c147ad
 SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
-if ! command -v javac >/dev/null || ! command -v zipalign >/dev/null || ! command -v apksigner >/dev/null; then
+. "$T/jdk17.sh"
+# JDK 17 is checked by its version, not by "some javac exists": a preinstalled JDK 21 must not be accepted.
+if ! jdk17_find >/dev/null || ! command -v zipalign >/dev/null || ! command -v apksigner >/dev/null; then
   $SUDO apt-get update -qq
-  $SUDO apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt zip unzip git curl python3 ca-certificates
+  $SUDO apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt zip unzip git curl python3 ca-certificates clang lld
 fi
+jdk17_install          # make JDK 17 the system default (update-alternatives java/javac/jar)
+pin_jdk17              # stops with a clear message if java/javac are not 17
 get(){ # url file sha256
   if [ ! -f "$2" ] || ! echo "$3  $2" | sha256sum -c --status; then
     curl -fL --retry 3 -o "$2" "$1"; echo "$3  $2" | sha256sum -c --status || { echo "SHA-256 mismatch: $2" >&2; exit 1; }
@@ -27,4 +31,4 @@ if [ ! -f "$T/android-34.jar" ] || ! echo "$ANDROID_JAR_SHA  $T/android-34.jar" 
   unzip -p "$T/dl/platform-34-ext7_r03.zip" android-34/android.jar > "$T/android-34.jar"
   echo "$ANDROID_JAR_SHA  $T/android-34.jar" | sha256sum -c --status || { echo "android.jar mismatch" >&2; exit 1; }
 fi
-echo "OK: tools ready in $T/ (javac, zipalign, apksigner, apktool, r8, android.jar)"
+echo "OK: tools ready in $T/ (JDK 17 at $JAVA_HOME, zipalign, apksigner, apktool, r8, android.jar)"

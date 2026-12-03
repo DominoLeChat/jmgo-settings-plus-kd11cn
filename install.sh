@@ -13,6 +13,7 @@ IP="${1:-}"; [ -n "$IP" ] || { sed -n 2,7p "$0"; exit 2; }; shift; PORT=5555
 MOD="" WB="" DRY=0 YES=0 FORCEFW=0
 while [ $# -gt 0 ]; do case "$1" in --mod) MOD="$2"; shift 2;; --workbench) WB="$2"; shift 2;; --dry-run) DRY=1; shift;; --yes) YES=1; shift;; --force-firmware) FORCEFW=1; shift;; *) echo "unknown option $1" >&2; exit 2;; esac; done
 say(){ printf '\n== %s\n' "$*"; }; die(){ echo "ERROR: $*" >&2; exit 1; }
+. "$ROOT/tools/jdk17.sh"   # JDK 17 is required to build (see README "Why JDK 17"); no fallback to another version
 command -v adb >/dev/null || die "adb not found (install android-tools-adb / platform-tools)"
 DEV="$IP:$PORT"; ADB=(adb -s "$DEV")
 say "1/6 connect $DEV"; adb connect "$DEV" | tee /dev/stderr | grep -qiE "connected" || die "cannot connect (enable network debugging on the projector)"
@@ -25,6 +26,7 @@ SP=$("${ADB[@]}" shell pm path "$STOCK_PKG" | tr -d '\r' | sed 's/^package://' |
 echo "original APK on device: $SP"
 INST=$("${ADB[@]}" shell pm path "$OUR_PKG" | tr -d '\r' | sed 's/^package://' | head -1 || true); echo "already installed Settings+: ${INST:-no}"
 if [ "$DRY" = 1 ]; then say "DRY RUN — plan (nothing changed)"
+  if J=$(jdk17_find); then echo "JDK 17: found at $J"; else echo "JDK 17: NOT FOUND — the build step would stop (run ./setup.sh first)"; fi
   echo "3 pull $SP -> $OUT/stock/ and check SHA-256 against $STOCK_SHA256"; echo "4 build ${WB:+with workbench $WB}${WB:-with apply.sh --base ${MOD:-<your mod APK>}}"
   echo "5 compare signer of installed build (${INST:-none}) with your key; uninstall only after typed confirmation"; echo "6 adb install -r"; exit 0; fi
 say "3/6 pull original APK"; mkdir -p "$OUT/stock"; "${ADB[@]}" pull "$SP" "$OUT/stock/JmGOSetting_OS8.0.apk" >/dev/null
@@ -32,6 +34,7 @@ GOT=$(sha256sum "$OUT/stock/JmGOSetting_OS8.0.apk" | cut -d' ' -f1); echo "sha25
 if [ "$GOT" = "$STOCK_SHA256" ]; then echo "known stock (8.1.1158)"; else echo "WARNING: stock differs from the pinned one; the private 1:1 pipeline will refuse it"; fi
 say "4/6 build"
 [ -x "$ROOT/tools/apktool_3.0.3.jar" ] || [ -f "$ROOT/tools/apktool_3.0.3.jar" ] || "$ROOT/setup.sh"
+pin_jdk17 || die "JDK 17 required for the build (run ./setup.sh)"
 if [ -n "$WB" ]; then "$WB/build.sh" --stock "$OUT/stock/JmGOSetting_OS8.0.apk" --out "$OUT/wb"; APK=$(ls "$OUT"/wb/l3/JMGO_SettingsPlus_*.apk)
 else [ -n "$MOD" ] || die "public mode needs --mod <JMGO_SettingsPlus_EN.apk> (the community mod you obtained yourself; SHA-256 checked)"; "$ROOT/apply.sh" --base "$MOD" --out "$OUT/build"; APK=$(ls "$OUT"/build/JMGO_SettingsPlus_*.apk); fi
 say "5/6 signature compatibility"

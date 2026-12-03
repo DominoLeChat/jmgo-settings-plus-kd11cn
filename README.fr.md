@@ -60,7 +60,7 @@ Autres modèles ou firmwares : **non testés, non supportés**. Plusieurs écrit
 ## 5. Installation pas à pas
 
 1. **Procurez-vous l'APK de base.** Il faut `JMGO_SettingsPlus_EN.apk` (version « 1.19-hotfix-en9 », versionCode 3851) de SHA-256 `b1140a1b4cbf7961da6673a89a8f3ce59994006da9ffb206ee9582566aa499d7`. C'est un logiciel tiers ; ce dépôt ne peut pas le fournir. `apply.sh` refuse tout autre fichier.
-2. `./setup.sh` — installe JDK 17, zipalign, apksigner, aapt, télécharge apktool 3.0.3, r8 8.0.40 et android.jar 34 (SHA-256 vérifiés ; < 5 min).
+2. `./setup.sh` — installe JDK 17 (**obligatoire**, mis par défaut sur le système ; voir [Pourquoi JDK 17](#pourquoi-jdk-17)), zipalign, apksigner, aapt, télécharge apktool 3.0.3, r8 8.0.40 et android.jar 34 (SHA-256 vérifiés ; < 5 min).
 3. `./apply.sh --base /chemin/JMGO_SettingsPlus_EN.apk [--frameworks DIR] [--overlay DIR]`
    * `--frameworks` : dossier avec le framework de l'appareil sous le nom apktool `1.apk` (optionnel ; à utiliser si le décodage échoue faute de ressources framework).
    * Sortie : `out/JMGO_SettingsPlus_<versionCode>.apk`, signé avec **votre propre clé** générée dans `keys/` au premier lancement (mot de passe aléatoire dans `keys/password.txt`). **Sauvegardez-la** : avec une autre clé, il faut désinstaller d'abord et perdre les données.
@@ -137,6 +137,15 @@ Les commandes (switch/select/number) ne sont créées **que** si *Allow control*
 * Tests : `./test/run_client_test.sh` (9 contrôles contre un broker Python local sur 127.0.0.1).
 * Contrôles statiques après build : voir `CLAUDE.md` (« Checks »).
 * Contribuer : un seul bug par changement, ne jamais modifier une livraison existante, options facultatives OFF par défaut, joindre une note « proved / compiled / to test ». Ne jamais committer APK, clés, journaux, arbres décodés ni textes du constructeur. Lancez les greps d'audit de `CLAUDE.md` avant chaque push.
+
+### Pourquoi JDK 17
+
+Tous les scripts qui lancent Java (`setup.sh`, `apply.sh`, `install.sh`, `tools/build_java.sh`, `test/run_client_test.sh`, `web/server.py`, l'image Docker) passent par `tools/jdk17.sh` : il met JDK 17 en premier (`JAVA_HOME`, `PATH`, `LC_ALL=C.UTF-8`, `-Dfile.encoding=UTF-8`) et **s'arrête avec un message d'erreur si `java`/`javac` ne sont pas en version 17**. Il n'y a aucun repli sur une autre version. `setup.sh` installe `openjdk-17-jdk-headless` (même si un autre JDK est déjà présent) et le met par défaut avec `update-alternatives`. Indiquez `JDK17_HOME` si votre JDK 17 est installé ailleurs.
+
+Pourquoi pas un JDK plus récent (constaté avec JDK 21) :
+* apktool écrit les constantes flottantes en *commentaire* smali avec `Float.toString` de Java, dont le résultat a changé au JDK 19 (JDK-4511638). Le même APK décodé avec JDK 21 donne `# 3.3229018E9f` là où JDK 17 donne `# 3.32290176E9f`. L'APK est identique, mais l'arbre décodé ne correspond plus aux empreintes enregistrées : les vérifications de reproductibilité échouent.
+* r8/d8 8.0.40 plante (`NullPointerException`) sur les classes MQTT quand elles sont compilées par le `javac` du JDK 21.
+* La locale ne change rien (C.UTF-8 et POSIX donnent des arbres identiques) ; elle est tout de même fixée.
 
 ## 12. Crédits
 

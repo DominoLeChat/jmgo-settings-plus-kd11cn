@@ -20,6 +20,13 @@ class H(http.server.BaseHTTPRequestHandler):
             s.wfile.write(f'\n[exit code {p.wait()}]\n'.encode()); return
         s.send_error(404)
     def log_message(s,*a): pass
+def jdk17_check():
+    """JDK 17 is required (README 'Why JDK 17'). Same check as the shell scripts; no fallback to another version."""
+    r=subprocess.run(['bash','-c','. "$1/tools/jdk17.sh" && JDK17_QUIET=1 pin_jdk17 && echo "$JAVA_HOME"','_',ROOT],capture_output=True,text=True)
+    return r.returncode==0,(r.stdout.strip() if r.returncode==0 else r.stderr.strip())
 if __name__=='__main__':
+    ok,msg=jdk17_check()
+    if not ok: sys.exit('Cannot start: '+msg)
+    print('JDK 17:',msg)
     a=argparse.ArgumentParser(); a.add_argument('--port',type=int,default=8080); a.add_argument('--bind',default='127.0.0.1'); a=a.parse_args()
     print(f'Open http://{a.bind}:{a.port}/'); http.server.ThreadingHTTPServer((a.bind,a.port),H).serve_forever()
