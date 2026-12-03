@@ -384,6 +384,9 @@ public final class Catalog {
     private static Page system() {
         Page p = new Page("system", "System");
         p.add(link("about", about()));
+        p.add(action("dashboard", "Dashboard", new Item.Action() {
+            public String run(Context c) { org.settingsplus.extra.Dashboard.open(c); return null; }
+        }).summary("Tiles for quick actions, apps and live values; long-press OK or Menu to change a tile"));
         p.add(action("profile_save", "Save projector settings", new Item.Action() {
             public String run(Context c) { return ProjectorProfile.save(c); }
         }).summary("Stores picture, light and sound values in the app (included in backups)"));

@@ -25,6 +25,7 @@ public class ExtrasTest {
         check(RemoteKeys.normalise(185) == RemoteKeys.normalise(714) && RemoteKeys.normalise(176) == RemoteKeys.normalise(605) && RemoteKeys.normalise(19) == 0, "remote key codes");
         check(Weather.sky(0).equals("clear") && Weather.sky(63).equals("rain") && Weather.sky(75).equals("snow") && Weather.sky(96).equals("thunderstorm"), "weather codes");
         temperature();
+        dashboard();
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         if (fails > 0) System.exit(1);
     }
@@ -45,5 +46,15 @@ public class ExtrasTest {
         h.add(new long[] {4000, 520, 440, 610, 1600});
         check(org.settingsplus.extra.Temperature.summary(h, 4100, 3600).equals("max DMD 52 °C · max laser 45 °C · max processor 61 °C")
             && org.settingsplus.extra.Temperature.summary(h, 9000, 60).equals("No data yet"), "temperature: summary");
+    }
+
+    static void dashboard() {
+        String[] d = org.settingsplus.extra.DashboardLayout.defaults();
+        boolean ok = d.length == org.settingsplus.extra.DashboardLayout.TILES;
+        for (int i = 0; i < 18; i++) ok &= org.settingsplus.extra.DashboardLayout.clean(d[i]).equals(d[i]) && !d[i].isEmpty();
+        check(ok, "dashboard: default tiles are valid");
+        String[] p = org.settingsplus.extra.DashboardLayout.parse("app:com.example.tv\naction:NOPE\nmetric:cpu\nmetric:x\napp:bad pkg");
+        check(p[0].equals("app:com.example.tv") && p[1].isEmpty() && p[2].equals("metric:cpu") && p[3].isEmpty() && p[4].isEmpty() && p[23].isEmpty(), "dashboard: parse cleans unknown tiles");
+        check(java.util.Arrays.equals(org.settingsplus.extra.DashboardLayout.parse(org.settingsplus.extra.DashboardLayout.join(d)), d), "dashboard: join/parse round trip");
     }
 }
