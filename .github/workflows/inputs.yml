@@ -1,0 +1,21 @@
+# One-off: publish the pre-release "l11-inputs" from the files of this temporary branch.
+name: publish-l11-inputs
+on:
+  push:
+    branches: [claude/project-thread-umou9z-inputs]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sha256sum -c l11-inputs.tar.xz.sha256
+          echo "47ccbf02ca7f748c5b58c4da077cdd98eb33b021eeb21669007102708f8f4cc6  original-settings-8.1.1158.apk" | sha256sum -c -
+          gh release view l11-inputs -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && { echo "already exists"; exit 0; }
+          gh release create l11-inputs l11-inputs.tar.xz l11-inputs.tar.xz.sha256 original-settings-8.1.1158.apk --prerelease \
+            --title "L11 build inputs (used by the build scripts, do not delete)" \
+            --notes "Inputs of the L11 build: delta, overlay files, framework resources, hash checkpoints, and the original settings app 8.1.1158 (firmware 1.1.52.6). Unofficial; JMGO-owned parts remain the property of their owners." -R "$GITHUB_REPOSITORY"
