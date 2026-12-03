@@ -17,6 +17,10 @@ java -cp "$O/motion" MotionTest
 javac -nowarn -encoding UTF-8 -d "$O/transfer" "$APP/src/org/settingsplus/transfer/QrCode.java" "$APP/src/org/settingsplus/transfer/Page.java" \
   "$APP/src/org/settingsplus/transfer/TransferServer.java" "$HERE/TransferTest.java"
 java -cp "$O/transfer" org.settingsplus.transfer.TransferTest
+# Region Guard: DNS, HTTP answers, TCP responder
+javac -nowarn -encoding UTF-8 -d "$O/region" "$APP/src/org/settingsplus/region/Packets.java" "$APP/src/org/settingsplus/region/Rules.java" \
+  "$APP/src/org/settingsplus/region/Tcp.java" "$HERE/RegionTest.java"
+java -cp "$O/region" org.settingsplus.region.RegionTest
 # air-mouse native helper, built for this computer (x86_64 Linux only; skipped elsewhere)
 if [ "$(uname -sm)" = "Linux x86_64" ] && command -v clang >/dev/null && command -v ld.lld >/dev/null; then
   clang --target=x86_64-linux-none -std=c11 -Wall -Wextra -Werror -Os -ffreestanding -fno-builtin -fno-stack-protector \

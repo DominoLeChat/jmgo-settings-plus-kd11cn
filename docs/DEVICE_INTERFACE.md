@@ -90,6 +90,7 @@ protection thresholds, iris motor calibration, factory interface.
 |---|---|---|---|
 | JMGO Bluetooth remote motion sensor | Bonded device named `JMGO Controller`; GATT service `0x3661`, notify `0x7264` (CCCD `0x2902`), command `0x656e`: write `6A 01` to start, `6A 00` to stop. Notifications of 16+ bytes with byte 2 = `0xAA` carry six little-endian int16 from byte 4: accelerometer x, y, z (16384 per g), gyroscope x, y, z (16.4 per °/s) | Air mouse | A, T (L11) |
 | OEM system service | `com.jmgo.systemapi/.SettingService`, interface `com.jmgo.systemapi.ISettings`, transaction 10 = `execCommand(String)` | Starts the air-mouse helper (`lib/arm64-v8a/libsettingsplus_mouse.so --allow-uid <app uid>`), nothing else | A, T (L11 started its own helper the same way); *to test with this app* |
+| Region checks | DNS names under `sorstek.com`; HTTP GET `/microservice-tmu/tmu/regional/v1/check`, `/machine/channel_transregional_check`, `/machine/industry_transregional_check` on the JMGO gateway hosts and on a fixed server address, port 9999 (see `region/Rules.java`) | Region Guard answers them locally | A, T (L11) |
 | Virtual mouse | `/dev/uinput`, opened by the helper (system uid), relative X/Y, wheel, left/right buttons | Air mouse system pointer | *to test* |
 
 ## How this was established

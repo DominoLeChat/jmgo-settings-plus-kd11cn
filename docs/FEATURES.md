@@ -89,6 +89,7 @@ supports it but the app does not show it, *No*). **Settings+** = *Yes* (compiled
 | About (model, firmware, light engine version) | Yes | Yes |
 | Screensaver: on/off, choice, delay, sleep timer | Partly | Yes |
 | Wireless ADB on a fixed port (5558) | No | Yes, off by default |
+| Region Guard: local VPN that answers the region checks and blocks the JMGO cloud (sorstek.com) | No | Yes, off by default |
 | Projection: keystone, focus, zoom, gimbal, AI positioning | Yes | Opens original |
 | Wi-Fi, Bluetooth, date, language, apps, general, power | Yes | Opens original / Android |
 | Fan, high altitude, laser, thermal protection | Yes | Never (left to the original app) |
@@ -100,7 +101,7 @@ only exist as code we cannot redistribute; each one needs a clean rewrite first.
 
 | Feature | Status |
 |---|---|
-| Region Guard | Not yet (in progress, approved by the maintainer) |
+| Region Guard | Rewritten (local VPN; see Automation and system); to test on the projector |
 | Air mouse | Rewritten (see Automation and system); to test on the projector |
 | Phone transfer | Rewritten as "Send from phone"; to test on the projector |
 | Dashboard, night sound mode | Not yet (in progress) |

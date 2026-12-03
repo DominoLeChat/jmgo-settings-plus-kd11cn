@@ -406,6 +406,7 @@ public final class Catalog {
         p.add(link("weather", org.settingsplus.extra.Weather.page()));
         p.add(link("screensaver", org.settingsplus.extra.Screensaver.page()));
         p.add(link("wireless_adb", org.settingsplus.extra.WirelessAdb.page()));
+        p.add(link("region_guard", org.settingsplus.region.RegionGuard.page()));
         p.add(action("wifi", "Wi-Fi", openIntent(new Intent(Settings.ACTION_WIFI_SETTINGS))));
         p.add(action("bluetooth", "Bluetooth", openIntent(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))));
         p.add(action("datetime", "Date & time", openIntent(new Intent(Settings.ACTION_DATE_SETTINGS))));

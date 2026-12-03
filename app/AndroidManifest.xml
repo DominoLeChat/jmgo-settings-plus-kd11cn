@@ -55,6 +55,13 @@
         <activity android:name=".transfer.PhoneTransfer" android:exported="false" android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"/>
 
+        <!-- Region Guard: local VPN, off by default (only the system can bind it) -->
+        <service android:name=".region.RegionGuard" android:exported="true" android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter><action android:name="android.net.VpnService"/></intent-filter>
+        </service>
+        <activity android:name=".region.RegionGuard$Consent" android:exported="false" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+
         <receiver android:name=".feature.BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>

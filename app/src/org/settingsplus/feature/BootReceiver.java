@@ -10,5 +10,6 @@ public final class BootReceiver extends BroadcastReceiver {
         BackgroundService.sync(c);
         org.settingsplus.extra.WirelessAdb.start(c);
         org.settingsplus.extra.VideoDimmer.restore(c);
+        org.settingsplus.region.RegionGuard.restore(c);
     }
 }
