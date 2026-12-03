@@ -9,7 +9,8 @@ import android.util.Log;
 
 /**
  * One Android DynamicsProcessing effect on the global output mix (session 0), shared by fine volume
- * (input gain) and the equalizer (5-band pre-EQ). Android 9+ only. It is released as soon as neither
+ * (input gain), the equalizer (5-band pre-EQ) and night mode (3-band compressor, dialogue post-EQ and a
+ * limiter; these stages are only created while night mode is on). Android 9+ only. It is released as soon as neither
  * feature needs it, and never used while the sound goes to an external device (HDMI ARC, Bluetooth,
  * USB, headphones): those have their own volume and processing.
  */
@@ -25,7 +26,13 @@ public final class SharedDsp {
     private static DynamicsProcessing dsp;
     private static float inputGainDb;
     private static final float[] eqDb = new float[CENTRES.length];
-    private static boolean fineActive, eqActive;
+    private static boolean fineActive, eqActive, nightActive, dialogue, withDynamics;
+
+    /** Night mode: 3 bands split at 250 Hz and 4 kHz. Per band: ratio, threshold (dB), make-up gain (dB). */
+    static final float[] NIGHT_CUTOFFS = {250f, 4000f, 20000f};
+    static final float[] NIGHT_RATIO = {3.0f, 2.5f, 2.0f}, NIGHT_THRESHOLD = {-26f, -22f, -20f}, NIGHT_MAKEUP = {2f, 4f, 2f};
+    /** "Clearer dialogue": post-EQ gains for the same three bands. */
+    static final float[] DIALOGUE_DB = {-2f, 3f, 0f};
 
     public static boolean supported() { return Build.VERSION.SDK_INT >= 28; }
 
@@ -66,13 +73,20 @@ public final class SharedDsp {
         return apply();
     }
 
+    /** Night mode part. Returns false if the effect is unavailable. */
+    public static synchronized boolean setNight(Context c, boolean active, boolean clearDialogue) {
+        nightActive = active; dialogue = active && clearDialogue;
+        return apply();
+    }
+
     public static synchronized boolean ready() { return dsp != null; }
 
     private static boolean apply() {
         if (!supported()) return false;
-        if (!fineActive && !eqActive) { release(); return true; }
+        if (!fineActive && !eqActive && !nightActive) { release(); return true; }
         try {
-            if (dsp == null) dsp = create();
+            if (dsp != null && withDynamics != nightActive) release();   // stages are fixed when the effect is created
+            if (dsp == null) { dsp = create(nightActive); withDynamics = nightActive; }
             dsp.setInputGainAllChannelsTo(inputGainDb);
             for (int ch = 0; ch < dsp.getChannelCount(); ch++) {
                 DynamicsProcessing.Eq eq = dsp.getPreEqByChannelIndex(ch);
@@ -84,6 +98,24 @@ public final class SharedDsp {
                 eq.setEnabled(eqActive);
                 dsp.setPreEqByChannelIndex(ch, eq);
             }
+            if (withDynamics) {
+                for (int ch = 0; ch < dsp.getChannelCount(); ch++) {
+                    DynamicsProcessing.Mbc mbc = dsp.getMbcByChannelIndex(ch);
+                    mbc.setEnabled(nightActive);
+                    dsp.setMbcByChannelIndex(ch, mbc);
+                    DynamicsProcessing.Eq post = dsp.getPostEqByChannelIndex(ch);
+                    for (int b = 0; b < post.getBandCount() && b < DIALOGUE_DB.length; b++) {
+                        DynamicsProcessing.EqBand band = post.getBand(b);
+                        band.setGain(dialogue ? DIALOGUE_DB[b] : 0f);
+                        post.setBand(b, band);
+                    }
+                    post.setEnabled(dialogue);
+                    dsp.setPostEqByChannelIndex(ch, post);
+                    DynamicsProcessing.Limiter lim = dsp.getLimiterByChannelIndex(ch);
+                    lim.setEnabled(nightActive);
+                    dsp.setLimiterByChannelIndex(ch, lim);
+                }
+            }
             dsp.setEnabled(true);
             return true;
         } catch (Throwable t) {
@@ -93,14 +125,28 @@ public final class SharedDsp {
         }
     }
 
-    private static DynamicsProcessing create() {
+    private static DynamicsProcessing create(boolean dynamics) {
+        int n = NIGHT_CUTOFFS.length;
         DynamicsProcessing.Config cfg = new DynamicsProcessing.Config.Builder(
             DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2,
-            true, CENTRES.length, false, 0, false, 0, false).build();
+            true, CENTRES.length, dynamics, dynamics ? n : 0, dynamics, dynamics ? n : 0, dynamics).build();
         for (int ch = 0; ch < 2; ch++) {
             DynamicsProcessing.Eq eq = cfg.getPreEqByChannelIndex(ch);
             for (int b = 0; b < CENTRES.length; b++) eq.setBand(b, new DynamicsProcessing.EqBand(true, CUTOFFS[b], 0f));
             cfg.setPreEqByChannelIndex(ch, eq);
+            if (!dynamics) continue;
+            DynamicsProcessing.Mbc mbc = cfg.getMbcByChannelIndex(ch);
+            for (int b = 0; b < n; b++) {
+                // enabled, cutoff, attack ms, release ms, ratio, threshold, knee, noise gate, expander ratio, pre-gain, post-gain
+                mbc.setBand(b, new DynamicsProcessing.MbcBand(true, NIGHT_CUTOFFS[b], 15f, 250f, NIGHT_RATIO[b], NIGHT_THRESHOLD[b],
+                    6f, -90f, 1f, 0f, NIGHT_MAKEUP[b]));
+            }
+            cfg.setMbcByChannelIndex(ch, mbc);
+            DynamicsProcessing.Eq post = cfg.getPostEqByChannelIndex(ch);
+            for (int b = 0; b < n; b++) post.setBand(b, new DynamicsProcessing.EqBand(true, NIGHT_CUTOFFS[b], 0f));
+            cfg.setPostEqByChannelIndex(ch, post);
+            // in use, enabled, link group, attack ms, release ms, ratio, threshold dB, post-gain dB
+            cfg.setLimiterByChannelIndex(ch, new DynamicsProcessing.Limiter(true, true, 0, 1f, 60f, 10f, -3f, 0f));
         }
         DynamicsProcessing d = new DynamicsProcessing(0, 0, cfg);
         Log.i(TAG, "created on session 0, control=" + d.hasControl());

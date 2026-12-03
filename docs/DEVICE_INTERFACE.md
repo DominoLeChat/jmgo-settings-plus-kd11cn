@@ -81,6 +81,10 @@ All keys are in `app/src/org/settingsplus/hw/Keys.java`. Summary (write key / re
 | Rainbow moiré suppression | 0x20a | 0/1 | A |
 | DLP firmware / model strings | 0x7e / 0x7f | strings | A |
 
+Read only, for the temperature page: DLP string 0x105 (JSON with `dmd_temperatures` and `laserN_temperatures`),
+DLP 0x70 (fan duty), `/sys/class/thermal/thermal_zone0/temp` (processor), `/sys/class/jmgo_fan/tachometer`
+(fan speeds, space-separated). Evidence: A, T (L11 temperature page); *to test with this app*.
+
 Never written by the app (project rule): fan (0x70 and related), laser / light source power, thermal and
 protection thresholds, iris motor calibration, factory interface.
 

@@ -71,6 +71,7 @@ supports it but the app does not show it, *No*). **Settings+** = *Yes* (compiled
 | Output device | Yes | Opens Android sound settings |
 | Fine volume: 100 steps instead of 25 (projector speakers) | No | Yes, off by default |
 | 5-band equalizer with up to 24 named profiles | No | Yes, off by default |
+| Night mode: 3-band compressor, limiter, optional clearer dialogue (projector speakers) | No | Yes, off by default |
 
 ## Automation and system
 
@@ -89,6 +90,7 @@ supports it but the app does not show it, *No*). **Settings+** = *Yes* (compiled
 | About (model, firmware, light engine version) | Yes | Yes |
 | Screensaver: on/off, choice, delay, sleep timer | Partly | Yes |
 | Wireless ADB on a fixed port (5558) | No | Yes, off by default |
+| Temperatures (read only): DMD, lasers, processor, fan; optional 24 h history and warning | Hidden (engineering menu) | Yes, history and warning off by default |
 | Region Guard: local VPN that answers the region checks and blocks the JMGO cloud (sorstek.com) | No | Yes, off by default |
 | Projection: keystone, focus, zoom, gimbal, AI positioning | Yes | Opens original |
 | Wi-Fi, Bluetooth, date, language, apps, general, power | Yes | Opens original / Android |
@@ -104,7 +106,8 @@ only exist as code we cannot redistribute; each one needs a clean rewrite first.
 | Region Guard | Rewritten (local VPN; see Automation and system); to test on the projector |
 | Air mouse | Rewritten (see Automation and system); to test on the projector |
 | Phone transfer | Rewritten as "Send from phone"; to test on the projector |
-| Dashboard, night sound mode | Not yet (in progress) |
+| Night sound mode | Rewritten (compressor, limiter, clearer dialogue); to test on the projector |
+| Dashboard | Not yet (in progress) |
 | Laser idle timer | Dropped (maintainer's choice) |
-| Temperature monitor and alerts (read only) | Not yet (in progress) |
+| Temperature monitor and alerts (read only) | Rewritten: live values, 24 h history summary, optional warning (no chart yet); to test on the projector |
 | Diagnostics upload | Never (sent data to a fixed server) |

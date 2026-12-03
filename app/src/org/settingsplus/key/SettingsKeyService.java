@@ -24,6 +24,7 @@ public final class SettingsKeyService extends AccessibilityService {
         org.settingsplus.extra.Osd.attach(this);
         org.settingsplus.mouse.AirMouse.attach(this);
         org.settingsplus.extra.Equalizer.apply(this);
+        org.settingsplus.extra.NightSound.apply(this);
     }
 
     @Override public void onDestroy() {

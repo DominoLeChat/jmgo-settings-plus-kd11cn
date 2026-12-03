@@ -24,7 +24,26 @@ public class ExtrasTest {
         check(l.size() == RecentApps.MAX && l.get(0).equals("p15") && l.get(1).equals("p19") && l.indexOf("p15") == l.lastIndexOf("p15"), "recent apps list");
         check(RemoteKeys.normalise(185) == RemoteKeys.normalise(714) && RemoteKeys.normalise(176) == RemoteKeys.normalise(605) && RemoteKeys.normalise(19) == 0, "remote key codes");
         check(Weather.sky(0).equals("clear") && Weather.sky(63).equals("rain") && Weather.sky(75).equals("snow") && Weather.sky(96).equals("thunderstorm"), "weather codes");
+        temperature();
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         if (fails > 0) System.exit(1);
+    }
+
+    static void temperature() {
+        org.settingsplus.extra.Temperature.Reading r = new org.settingsplus.extra.Temperature.Reading();
+        org.settingsplus.extra.Temperature.parseTemperatures("{\"dmd_temperatures\":\"51.5\",\"laser1_temperatures\":\"44\",\"laser2_temperatures\":47.25,\"fan\":\"3\"}", r);
+        check(r.dmd == 51.5 && r.lasers.size() == 2 && r.laserMax == 47.25, "temperature: DLP string parsed");
+        org.settingsplus.extra.Temperature.Reading none = new org.settingsplus.extra.Temperature.Reading();
+        org.settingsplus.extra.Temperature.parseTemperatures("{\"dmd_temperatures\":\"999\"}", none);
+        org.settingsplus.extra.Temperature.parseTemperatures(null, none);
+        check(Double.isNaN(none.dmd) && Double.isNaN(none.laserMax), "temperature: nonsense ignored");
+        check(org.settingsplus.extra.Temperature.parseCpu("61234\n") > 61.2 && org.settingsplus.extra.Temperature.parseCpu("58") == 58
+            && Double.isNaN(org.settingsplus.extra.Temperature.parseCpu("x")), "temperature: processor");
+        check(org.settingsplus.extra.Temperature.parseRpm("1830 1790\n") == 1830 && org.settingsplus.extra.Temperature.parseRpm("") == -1, "temperature: fan rpm");
+        java.util.List<long[]> h = new java.util.ArrayList<>();
+        h.add(new long[] {1000, 500, 450, Short.MIN_VALUE, 1500});
+        h.add(new long[] {4000, 520, 440, 610, 1600});
+        check(org.settingsplus.extra.Temperature.summary(h, 4100, 3600).equals("max DMD 52 °C · max laser 45 °C · max processor 61 °C")
+            && org.settingsplus.extra.Temperature.summary(h, 9000, 60).equals("No data yet"), "temperature: summary");
     }
 }

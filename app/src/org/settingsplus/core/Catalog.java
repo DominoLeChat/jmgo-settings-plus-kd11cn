@@ -267,6 +267,7 @@ public final class Catalog {
                         ? "Contrast Auto cannot be turned on while the dynamic iris is on. Turn the dynamic iris off first." : null;
                 }
             }).profile());
+        p.add(link("temperature", org.settingsplus.extra.Temperature.page()));
         return p;
     }
 
@@ -355,6 +356,7 @@ public final class Catalog {
         p.add(slider("balance", "Balance", Backends.tv(Keys.SET_BALANCE, Keys.GET_BALANCE), 0, 100).profile());
         p.add(org.settingsplus.extra.FineVolume.item());
         p.add(link("equalizer", org.settingsplus.extra.Equalizer.page()));
+        p.add(link("night_sound", org.settingsplus.extra.NightSound.page()));
         p.add(action("android_sound", "Android sound settings", openIntent(new Intent(Settings.ACTION_SOUND_SETTINGS))));
         return p;
     }
