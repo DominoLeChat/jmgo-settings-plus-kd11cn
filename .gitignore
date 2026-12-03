@@ -31,3 +31,5 @@ bugreport*
 *.local
 /inputs/*
 !/inputs/README.txt
+# Settings backups pulled by update.sh (may contain your broker host, Wi-Fi name...)
+backups/

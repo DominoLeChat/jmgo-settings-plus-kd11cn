@@ -25,5 +25,11 @@ Earlier line (firmware 1.1.31.25, 1.18 base, not covered by this repo's patches)
 | L10 | 3861 | L9 | MQTT input dialogs use the stock `dialog_common` look (rounded, centred, visible focus) | C; to test |
 | L11 | 3862 | L10 | **Frame Packing (Blu-ray 3D)** restored (patch C re-ported to 1.19 code; first faulty version was K1) | P, C; to test |
 
+## Unreleased
+* Public English `README.md`: Settings+ is described as a companion to the original Chinese system settings app. The technical README of the patch-based build moved to `docs/PATCH-BUILD.md`.
+* In-app updates without a computer, with **stable** and **alpha** channels (`modules/update/`). The app downloads the update, checks size, SHA-256, package, version and signer, backs up the settings and installs through Android's own confirmation. Settings backup and restore never include secrets. Evidence: JVM tests 33/33, Android classes type-checked against API 28; to test on the device.
+* `.github/workflows/release.yml` and `scripts/make_channel_file.sh`: pushing a tag `vX.Y.Z[-alpha.N]` builds, signs with the project key (repository secrets), publishes the release and updates the channel files. Not run yet: it needs the secrets.
+* `settingsplus.sh`: first installation from a computer (latest stable release by default, `--alpha`, `--check`, `--backup`, `--restore`, `--build` for a personal build). Evidence: fake-device tests; to test on the device.
+
 Static checks on L11 (vs. base): link errors 113 / 0 new, type errors 160 / 0 new, manifest 36 components / 0 missing, permissions identical, switch tables 65 / 0 defects, resources 2 and assets 2 pre-existing.
 Reproducibility of L11 from this repo: see `docs/BUILD.md`.

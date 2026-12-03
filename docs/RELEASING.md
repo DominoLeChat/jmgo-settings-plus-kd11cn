@@ -1,6 +1,10 @@
-# Releasing (manual steps — nothing here is automated)
+# Releasing
 
-A release is **source only**. Never attach an APK (it is a derivative of proprietary software and is signed with a personal key).
+There are two kinds of release. Do not mix them.
+
+## A. Source release of the patch-based build (L-series)
+
+A release is **source only**. Never attach an APK: the patch-based build is a derivative of proprietary software and is signed with a personal key.
 
 1. Run the audit greps from `CLAUDE.md` and the maintainer's manual list; make sure `git ls-files` shows no APK/key/log.
 2. Update `CHANGELOG.md` and bump `VC`/`VN` defaults in `apply.sh` (versionCode strictly higher).
@@ -17,3 +21,33 @@ A release is **source only**. Never attach an APK (it is a derivative of proprie
    ```
    Review the draft on GitHub, then publish it (`gh release edit vX.Y --draft=false`). Do **not** pass any `.apk`.
 6. Verify the download hash matches the notes.
+
+## B. Release of the Settings+ app (APK, stable or alpha)
+
+Releases are built, signed and published by GitHub Actions (`.github/workflows/release.yml`) when a version tag is pushed. Nobody handles the APK by hand.
+
+**One-time setup (maintainer):**
+1. Create the project signing key **once**, keep it offline with a backup (losing it means every user has to reinstall):
+   ```sh
+   keytool -genkeypair -keystore settingsplus-release.p12 -storetype PKCS12 -alias settingsplus \
+           -keyalg RSA -keysize 3072 -validity 36500 -dname "CN=Settings+"
+   ```
+2. Store it as repository secrets (Settings ▸ Secrets and variables ▸ Actions), from the folder holding the key:
+   ```sh
+   base64 -w0 settingsplus-release.p12 | gh secret set SETTINGSPLUS_KEYSTORE_B64
+   gh secret set SETTINGSPLUS_KS_PASS          # type the keystore password when asked
+   ```
+3. The repository must be **public** so that projectors can download releases without an account.
+
+**Each release:**
+1. Same audit as A.1.
+2. Set `app/VERSION` to `<versionName> <versionCode>`, for example `1.0.2-alpha.1 4002` or `1.0.2 4003`. The versionCode must be strictly higher than the channel's current one; the workflow refuses otherwise. Merge to `main`.
+3. Tag that commit and push the tag: `git tag -a v1.0.2-alpha.1 -m "Settings+ 1.0.2-alpha.1" && git push origin v1.0.2-alpha.1`.
+   * A tag with a `-` (`v1.0.2-alpha.1`) creates a **pre-release** and updates the **alpha** channel only.
+   * A plain tag (`v1.0.2`) creates a normal release and updates **both** channels.
+4. The workflow builds the app with `UpdateConfig.REPO` set to this repository and signs it with the project key. It then publishes the release with the APK and rewrites `stable.properties` / `alpha.properties` in the `channels` pre-release. Do not delete that pre-release.
+5. On the projector: *Check for updates* on the matching channel must offer the new version.
+
+If the first tagged build fails at the `aapt2 link` step, Ubuntu's aapt2 is too old for android-34: download a recent `com.android.tools.build:aapt2:<ver>:linux` from Google Maven in the workflow, pin its SHA-256, and pass `AAPT2=<path>` to `app/build.sh`. Use an alpha tag for the first run.
+
+Rollback of a bad release: publish a fixed version with a **higher** versionCode. Android refuses downgrades in place.

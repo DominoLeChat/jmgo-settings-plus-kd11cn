@@ -4,7 +4,7 @@
 
 **Statut de licence, dit clairement :** le code de *ce* dépôt (client et interface MQTT, classes ajoutées, patchs, scripts, documentation) est sous Apache-2.0. Le résultat du build est un **dérivé d'un logiciel propriétaire** (l'application Réglages de JMGO, via une modification tierce). Ce dérivé n'est **pas** « 100 % open source » et **ne doit pas être redistribué**. Ce dépôt ne contient donc **aucun APK ni code du constructeur ou de tiers** : vous construisez l'APK vous-même à partir d'un APK de base que vous possédez déjà. Voir `NOTICE` et `THIRD_PARTY.md`.
 
-English: [README.md](README.md)
+English: [docs/PATCH-BUILD.md](docs/PATCH-BUILD.md)
 
 ---
 

@@ -12,6 +12,6 @@ What `install.sh` does: connects (`adb connect IP:5555`, optional port as 2nd ar
 
 **Web page (local, English):** `python3 web/server.py` then open <http://127.0.0.1:8080/>. **Docker:** `docker compose up --build` (page on 127.0.0.1:8080; put your mod APK in `./inputs/`, your key lives in `./keys/` — back it up).
 
-Rollback: reinstall the previous APK built with the same key (`adb install -r`), or `adb uninstall com.jmgo.setting.clone`. See `README.md`.
+Rollback: reinstall the previous APK built with the same key (`adb install -r`), or `adb uninstall com.jmgo.setting.clone`. See [PATCH-BUILD.md](PATCH-BUILD.md).
 Tests without a device: `./test/test_install.sh` (fake adb), `./test/run_client_test.sh` (MQTT client).
 Not tested here: Docker build, the installer against a real projector, `setup.sh` downloads.

@@ -1,0 +1,4 @@
+<activity android:name="com.jmgo.setting.update.UpdateActivity" android:exported="false" android:label="Updates &amp; backup"/>
+        <receiver android:name="com.jmgo.setting.update.InstallStatusReceiver" android:exported="false"/>
+        <receiver android:name="com.jmgo.setting.update.UpdateCommandReceiver" android:exported="true"
+            android:permission="android.permission.DUMP"/>
