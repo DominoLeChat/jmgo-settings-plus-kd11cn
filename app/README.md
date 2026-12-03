@@ -43,7 +43,8 @@ Run builds from a normal directory: a `noexec` `/tmp` breaks `aapt2`.
 
 The air-mouse helper (`app/native/mouse_helper.c`, a tiny virtual mouse with no libc) is built with clang and lld when
 they are installed. Without them the build still succeeds and the air mouse draws its own pointer instead of using the
-system mouse pointer.
+system mouse pointer. The same tools build the dialogue enhancer bridge (`app/native/audio_bridge.c`, a small JNI
+library that loads the projector's MediaTek audio library at run time); without it that one option shows "—".
 
 ## Safety
 
@@ -55,3 +56,6 @@ system mouse pointer.
   accepts requests carrying the random key from the QR code.
 * The air-mouse helper runs as the system user (started by the projector's own system service), only creates a
   virtual mouse, only accepts this app, and exits when the air mouse is turned off.
+* Firmware sound options (Dolby, AI vocal, AI night) save the firmware's own values before the first change and
+  write them back when turned off. System tweaks show the real state and change nothing until flipped.
+* The on-screen keyboard is never selected automatically, and asks for the microphone only when Voice is chosen.
