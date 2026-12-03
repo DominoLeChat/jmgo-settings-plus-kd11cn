@@ -24,7 +24,7 @@ A release is **source only**. Never attach an APK: the patch-based build is a de
 
 ## B. Release of the Settings+ app (APK, stable or alpha)
 
-Releases are built, signed and published by GitHub Actions (`.github/workflows/release.yml`) when a version tag is pushed. Nobody handles the APK by hand.
+Releases are built, signed and published by GitHub Actions (`.github/workflows/release.yml`) as soon as a change of `app/VERSION` reaches `main`. Pushing a tag `vX.Y.Z[-alpha.N]` also works. Nobody handles the APK by hand.
 
 **One-time setup (maintainer):**
 1. Create the project signing key **once**, keep it offline with a backup (losing it means every user has to reinstall):
@@ -41,13 +41,13 @@ Releases are built, signed and published by GitHub Actions (`.github/workflows/r
 
 **Each release:**
 1. Same audit as A.1.
-2. Set `app/VERSION` to `<versionName> <versionCode>`, for example `1.0.2-alpha.1 4002` or `1.0.2 4003`. The versionCode must be strictly higher than the channel's current one; the workflow refuses otherwise. Merge to `main`.
-3. Tag that commit and push the tag: `git tag -a v1.0.2-alpha.1 -m "Settings+ 1.0.2-alpha.1" && git push origin v1.0.2-alpha.1`.
-   * A tag with a `-` (`v1.0.2-alpha.1`) creates a **pre-release** and updates the **alpha** channel only.
-   * A plain tag (`v1.0.2`) creates a normal release and updates **both** channels.
+2. Set `app/VERSION` to `<versionName> <versionCode>`, for example `1.0.2-alpha.1 4002` or `1.0.2 4003`. The versionCode must be strictly higher than the channel's current one; the workflow refuses otherwise.
+3. Merge to `main`. The workflow creates the tag `v<versionName>` and the release by itself. If that release already exists, it does nothing.
+   * A version with a `-` (`1.0.2-alpha.1`) creates a **pre-release** and updates the **alpha** channel only.
+   * A plain version (`1.0.2`) creates a normal release and updates **both** channels.
 4. The workflow builds the app with `UpdateConfig.REPO` set to this repository and signs it with the project key. It then publishes the release with the APK and rewrites `stable.properties` / `alpha.properties` in the `channels` pre-release. Do not delete that pre-release.
 5. On the projector: *Check for updates* on the matching channel must offer the new version.
 
-If the first tagged build fails at the `aapt2 link` step, Ubuntu's aapt2 is too old for android-34: download a recent `com.android.tools.build:aapt2:<ver>:linux` from Google Maven in the workflow, pin its SHA-256, and pass `AAPT2=<path>` to `app/build.sh`. Use an alpha tag for the first run.
+If a release build fails at the `aapt2 link` step, Ubuntu's aapt2 is too old for android-34: download a recent `com.android.tools.build:aapt2:<ver>:linux` from Google Maven in the workflow, pin its SHA-256, and pass `AAPT2=<path>` to `app/build.sh`. 
 
 Rollback of a bad release: publish a fixed version with a **higher** versionCode. Android refuses downgrades in place.

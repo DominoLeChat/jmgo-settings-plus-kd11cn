@@ -1,13 +1,15 @@
-# Builds, signs and publishes Settings+ when a version tag is pushed.
-#   vX.Y.Z          -> stable release; the stable AND alpha channels point to it
-#   vX.Y.Z-alpha.N  -> pre-release;    only the alpha channel points to it
-# app/VERSION must already say "X.Y.Z[-alpha.N] <versionCode>" in the tagged commit, with a versionCode higher than
-# the channel's current one. Channel files live as assets of the fixed pre-release "channels".
+# Builds, signs and publishes Settings+ when app/VERSION changes on main (or a version tag is pushed).
+# The tag is "v" + the version name in app/VERSION; if that release already exists, the run does nothing.
+#   X.Y.Z          -> stable release v X.Y.Z; the stable AND alpha channels point to it
+#   X.Y.Z-alpha.N  -> pre-release;           only the alpha channel points to it
+# The versionCode in app/VERSION must be higher than the channel's current one. Channel files live as assets of the fixed pre-release "channels".
 # Secrets (Settings > Secrets and variables > Actions): SETTINGSPLUS_KEYSTORE_B64 (base64 of the PKCS12 keystore,
 # alias "settingsplus") and SETTINGSPLUS_KS_PASS. They never leave this job; the key is deleted at the end.
 name: release
 on:
   push:
+    branches: [main]
+    paths: ['app/VERSION', '.github/workflows/release.yml']
     tags: ['v*']
 permissions:
   contents: write
@@ -17,13 +19,15 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - name: Check tag and version
         run: |
           read -r VN VC < app/VERSION
-          [ "v$VN" = "$TAG" ] || { echo "::error::tag $TAG does not match app/VERSION ($VN)"; exit 1; }
+          TAG="v$VN"; echo "TAG=$TAG" >> "$GITHUB_ENV"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$TAG" ]; then echo "::error::tag $GITHUB_REF_NAME does not match app/VERSION ($VN)"; exit 1; fi
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists: nothing to do."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
           case "$TAG" in *-*) CHANNELS=alpha; PRE=--prerelease;; *) CHANNELS="stable alpha"; PRE="";; esac
           { echo "CHANNELS=$CHANNELS"; echo "PRE=$PRE"; } >> "$GITHUB_ENV"
           for ch in stable alpha; do
@@ -34,14 +38,17 @@ jobs:
             fi
           done
       - name: Tools
+        if: env.SKIP != '1'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt clang lld unzip
           sudo apt-get install -y --no-install-recommends aapt2 || true   # package name differs between releases; build.sh reports if aapt2 is missing
           ./setup.sh
       - name: Point the updater at this repository
+        if: env.SKIP != '1'
         run: sed -i "s#public static final String REPO = \"\";#public static final String REPO = \"$GITHUB_REPOSITORY\";#" modules/update/src/java/com/jmgo/setting/update/UpdateConfig.java && grep -q "REPO = \"$GITHUB_REPOSITORY\"" modules/update/src/java/com/jmgo/setting/update/UpdateConfig.java
       - name: Build and sign
+        if: env.SKIP != '1'
         env:
           KS_B64: ${{ secrets.SETTINGSPLUS_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.SETTINGSPLUS_KS_PASS }}
@@ -55,9 +62,10 @@ jobs:
             unzip -l out/SettingsPlus-*.apk | grep -q "lib/arm64-v8a/$so" || { echo "::error::$so missing from the APK (clang/lld?)"; exit 1; }
           done
       - name: Publish release and channels
+        if: env.SKIP != '1'
         run: |
           APK=$(ls out/SettingsPlus-*.apk); NOTES="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
-          gh release create "$TAG" "$APK" $PRE --verify-tag --title "Settings+ ${TAG#v}" --generate-notes -R "$GITHUB_REPOSITORY"
+          gh release create "$TAG" "$APK" $PRE --target "$GITHUB_SHA" --title "Settings+ ${TAG#v}" --generate-notes -R "$GITHUB_REPOSITORY"
           gh release view channels -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create channels --prerelease --title "Update channels (used by the app, do not delete)" \
               --notes "stable.properties and alpha.properties tell Settings+ which release to install." -R "$GITHUB_REPOSITORY"
