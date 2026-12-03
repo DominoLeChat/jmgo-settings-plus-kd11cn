@@ -8,6 +8,7 @@ import android.content.Intent;
 public final class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent intent) {
         BackgroundService.sync(c);
+        org.settingsplus.key.KeyServiceControl.ensure(c);
         org.settingsplus.extra.WirelessAdb.start(c);
         org.settingsplus.extra.VideoDimmer.restore(c);
         org.settingsplus.region.RegionGuard.restore(c);

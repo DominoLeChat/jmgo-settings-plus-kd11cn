@@ -52,8 +52,14 @@ public final class RemoteKeys {
     static String key(int code, boolean longPress) { return (longPress ? "long_" : "short_") + code; }
 
     public static String binding(Context c, int code, boolean longPress) {
-        String def = code == SETTINGS && !longPress ? ACTION + "OPEN_SETTINGS" : DEFAULT;
+        // Settings key, as in the earlier patched builds: short press = Settings+, long press = original settings.
+        String def = code != SETTINGS ? DEFAULT : longPress ? ACTION + "STOCK_SETTINGS" : ACTION + "OPEN_SETTINGS";
         return prefs(c).getString(key(code, longPress), def);
+    }
+
+    /** True when a short press of the settings key opens Settings+ (the default). */
+    public static boolean settingsKeyOpensPanel(Context c) {
+        return (ACTION + "OPEN_SETTINGS").equals(binding(c, SETTINGS, false));
     }
 
     // ------------------------------------------------------------------ key handling
@@ -115,6 +121,7 @@ public final class RemoteKeys {
             if (b == null || DEFAULT.equals(b) || NONE.equals(b)) return;
             if (b.startsWith(ACTION)) { Actions.run(c, actionId(b)); return; }
             if (b.startsWith(APP)) {
+                org.settingsplus.ui.PanelWindow.close();
                 Intent i = RecentApps.launchIntent(c, b.substring(APP.length()));
                 if (i != null) c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); else Osd.message(c, "App not installed");
             }
@@ -125,7 +132,8 @@ public final class RemoteKeys {
 
     public static Page page() {
         Page p = new Page("remote_keys", "Remote keys");
-        p.intro("Give each key of the remote a short and a long press. Needs the Settings+ remote keys service (Accessibility).");
+        p.intro("Give each key of the remote a short and a long press. Needs the Settings+ remote keys service.");
+        p.add(org.settingsplus.key.KeyServiceControl.item());
         for (int k = 0; k < KEYS.length; k++) {
             p.add(bindingItem(KEYS[k], false, KEY_NAMES[k] + ": short press"));
             p.add(bindingItem(KEYS[k], true, KEY_NAMES[k] + ": long press"));

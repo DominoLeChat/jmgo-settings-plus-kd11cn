@@ -378,8 +378,7 @@ public final class Catalog {
                 return w + (a.isPaused() ? " · waiting to restore" : "");
             }
         }));
-        p.add(action("settings_key", "Open Settings+ with the remote's settings key", openIntent(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
-            .summary("In Accessibility, enable \"Settings+ settings key\". Optional."));
+        p.add(org.settingsplus.key.KeyServiceControl.item());
         p.add(link("mqtt", MqttPages.main()));
         return p;
     }
@@ -387,6 +386,10 @@ public final class Catalog {
     private static Page system() {
         Page p = new Page("system", "System");
         p.add(link("about", about()));
+        Item op = new Item("panel_opacity", Item.Type.SLIDER, "Panel opacity");
+        op.backend = Backends.pref("panel_opacity", 100); op.min = 40; op.max = 100; op.step = 5; op.unit = " %";
+        op.summary("How much of the picture shows through the Settings+ panel; applies the next time it opens");
+        p.add(op);
         p.add(action("dashboard", "Dashboard", new Item.Action() {
             public String run(Context c) { org.settingsplus.extra.Dashboard.open(c); return null; }
         }).summary("Tiles for quick actions, apps and live values; long-press OK or Menu to change a tile"));
@@ -425,8 +428,7 @@ public final class Catalog {
         p.add(action("android_settings", "All Android settings", openIntent(new Intent(Settings.ACTION_SETTINGS))));
         p.add(action("stock_settings", "Original JMGO settings", new Item.Action() {
             public String run(Context c) {
-                Intent i = c.getPackageManager().getLaunchIntentForPackage("com.jmgo.setting.x");
-                return i == null ? "The original settings app was not found." : start(c, i, null);
+                return org.settingsplus.key.StockMenu.openOriginal(c) ? null : "The original settings app was not found.";
             }
         }).summary("Projection, keystone, focus and network pages (Chinese)"));
         return p;
