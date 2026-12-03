@@ -34,7 +34,7 @@ chk(){ # name expected-gz actual-dir
   "$H/hashtree.sh" "$3" | diff <(zcat "$2") - >"$OUT/$1.diff" || { echo "  FAIL ($1): see $OUT/$1.diff" >&2; head "$OUT/$1.diff" >&2; exit 1; }; }
 if [ "$CHECKS" = 1 ]; then chk cp1 "$IN/checkpoints/layer2_output_tree.sha256.gz" "$L2"; echo "  checkpoint 1 OK"; fi
 echo "[3/5] apply our patches (layer 3) and build the 1:1 L11"
-"$R/apply.sh" --from-tree "$L2" --overlay "$IN/overlay" --frameworks "$IN/frameworks" --out "$OUT/l3" >"$OUT/l3.log" 2>&1 || { tail -20 "$OUT/l3.log" >&2; exit 1; }
+"$H/apply.sh" --from-tree "$L2" --overlay "$IN/overlay" --frameworks "$IN/frameworks" --out "$OUT/l3" >"$OUT/l3.log" 2>&1 || { tail -20 "$OUT/l3.log" >&2; exit 1; }
 if [ "$CHECKS" = 1 ]; then
   chk cp2 "$IN/checkpoints/L11_tree.sha256.gz" "$OUT/l3/tree"; echo "  checkpoint 2 OK (source tree identical to L11)"
   python3 -I "$H/compare_apk.py" "$OUT"/l3/JMGO_SettingsPlus_3862.apk <(zcat "$IN/checkpoints/L11_apk_entries.sha256.gz") >"$OUT/cp3.diff" \
@@ -45,8 +45,8 @@ if [ "$UPDATER" = 0 ] && [ -z "$KS" ]; then cp "$OUT"/l3/JMGO_SettingsPlus_3862.
 read -r VN VC < "$H/VERSION"
 echo "[4/5] add the in-app updater and settings backup (layer 4), version $VN ($VC)"
 ARGS=(--from-tree "$L2" --overlay "$IN/overlay" --frameworks "$IN/frameworks" --out "$OUT/l4" --version-code "$VC" --version-name "$VN")
-[ "$UPDATER" = 1 ] && ARGS+=(--update-module "$R/modules/update" --update-repo "$REPO" --channel-prefix l11-)
+[ "$UPDATER" = 1 ] && ARGS+=(--update-module "$H/updater" --update-repo "$REPO" --channel-prefix l11-)
 [ -n "$KS" ] && ARGS+=(--keystore "$KS" --ks-alias "$KSA" --ks-pass "$KSP")
-"$R/apply.sh" "${ARGS[@]}" >"$OUT/l4.log" 2>&1 || { tail -20 "$OUT/l4.log" >&2; exit 1; }
+"$H/apply.sh" "${ARGS[@]}" >"$OUT/l4.log" 2>&1 || { tail -20 "$OUT/l4.log" >&2; exit 1; }
 echo "[5/5] signed"; cp "$OUT/l4/JMGO_SettingsPlus_${VC}.apk" "$OUT/SettingsPlus-L11-$VN.apk"; grep -E "certificate SHA-256" "$OUT/l4.log" || true
 echo "APK: $OUT/SettingsPlus-L11-$VN.apk"

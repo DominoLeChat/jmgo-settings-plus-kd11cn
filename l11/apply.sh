@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Build JMGO Settings+ (KD11CN) from YOUR copy of the base APK. Nothing proprietary is shipped in this repo.
+# Layers 3 and 4 of the L11 build (called by l11/build.sh): our patches, own classes, English resources, Java -> dex,
+# optional in-app updater, apktool build, zipalign, signing. Not meant to be run on its own.
 #
-#   ./apply.sh --base /path/JMGO_SettingsPlus_EN.apk [--overlay DIR] [--frameworks DIR]
+#   l11/apply.sh --base /path/JMGO_SettingsPlus_EN.apk [--overlay DIR] [--frameworks DIR]
 #              [--out DIR] [--version-code N] [--version-name S] [--tree-only] [--no-java]
 #
 #  --from-tree   (private workbench) start from an already prepared decoded tree instead of --base
@@ -12,7 +13,7 @@
 #  --tree-only   stop after patching the decoded tree (used to verify reproducibility)
 #  The signing key is generated on first run in ./keys (random password, git-ignored). It is YOUR key.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")" && pwd)"; T="$ROOT/tools"
+ROOT="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$ROOT/.." && pwd)"; T="$R/tools"   # ROOT = l11/ (patches, smali-added, src), R = repository root (tools, keys)
 . "$T/jdk17.sh"; pin_jdk17   # JDK 17 only (JDK 19+ changes the decoded tree, JDK 21 javac breaks d8 8.0.40)
 BASE_SHA256=b1140a1b4cbf7961da6673a89a8f3ce59994006da9ffb206ee9582566aa499d7
 UPD="" UPD_REPO="" CHPFX="" KS_EXT="" KS_ALIAS=settingsplus KS_PASS_SPEC=""
@@ -36,7 +37,7 @@ else echo "[1/8] decode base"; $AT d -f "${FWARG[@]}" -o "$TREE" "$BASE" >"$OUT/
 rm -rf "$TREE/build" "$TREE/original"
 echo "[2/8] remove classes/resources listed in patches/deleted-files.txt"
 while read -r f; do [ -n "$f" ] && rm -f "$TREE/$f"; done < "$ROOT/patches/deleted-files.txt"
-echo "[3/8] English resources step"; python3 -I "$ROOT/scripts/step_english.py" "$TREE" | tail -3
+echo "[3/8] English resources step"; python3 -I "$ROOT/step_english.py" "$TREE" | tail -3
 echo "[4/8] add own classes/resources"; cp -r "$ROOT/smali-added/." "$TREE/"
 echo "[5/8] apply patches (git apply --unidiff-zero, exact base => exact line numbers)"
 export GIT_CEILING_DIRECTORIES="$OUT"
@@ -45,7 +46,7 @@ for p in $(find "$ROOT/patches" -name '*.diff' | sort); do
 done
 if [ -n "$OVERLAY" ]; then echo "[5b] private overlay: $OVERLAY"; cp -r "$OVERLAY/." "$TREE/"
 else echo "WARNING: no --overlay: the vendor-derived iris/aperture files are missing; build is partial and UNVERIFIED" >&2; fi
-if [ -n "$UPD" ]; then   # layer 4: in-app updater + settings backup (own code, modules/update), opened from its own launcher icon
+if [ -n "$UPD" ]; then   # layer 4: in-app updater + settings backup (own code, l11/updater), opened from its own launcher icon
   echo "[5c] update module: $UPD"
   W="$OUT/upd-src"; rm -rf "$W"; mkdir -p "$W"; cp -r "$UPD/src/java" "$W/java"
   UC="$(find "$W/java" -name UpdateConfig.java)"
@@ -88,7 +89,7 @@ if [ "$JAVA" = 1 ]; then
 fi
 zipalign -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 echo "[8/8] sign with your own key"
-mkdir -p "$ROOT/keys"; KS="$ROOT/keys/settingsplus.jks"; PW="$ROOT/keys/password.txt"
+mkdir -p "$R/keys"; KS="$R/keys/settingsplus.jks"; PW="$R/keys/password.txt"
 if [ -n "$KS_EXT" ]; then   # a key given by the caller (release workflow, personal key of settingsplus.sh)
   APK="$OUT/JMGO_SettingsPlus_${VC}.apk"
   apksigner sign --ks "$KS_EXT" --ks-key-alias "$KS_ALIAS" --ks-pass "$KS_PASS_SPEC" --out "$APK" "$OUT/aligned.apk"

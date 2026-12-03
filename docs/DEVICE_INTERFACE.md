@@ -1,7 +1,6 @@
 # Projector service interface (KD11CN, firmware 1.1.52.6)
 
-The open-source app (`app/`) does not ship any JMGO code. It talks to the projector through the system
-service that the firmware itself publishes for apps. This page lists the interoperability facts the app
+Settings+ L11 talks to the projector through the system service that the firmware itself publishes for apps. This page lists the interoperability facts the app
 relies on, and how each was established.
 
 Evidence: **F** read in the firmware image 1.1.52.6 · **A** observed in how the stock settings app (8.1.1158)

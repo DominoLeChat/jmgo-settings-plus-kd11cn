@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; T="$ROOT/test"; O="${TMPDIR:-/tmp}/jmgo-mqtt-test"
 . "$ROOT/tools/jdk17.sh"; pin_jdk17
 rm -rf "$O" && mkdir -p "$O"
-javac -d "$O" "$ROOT/src/java/com/jmgo/setting/mqtt/MqttClient.java" "$T/ClientTest.java"
+javac -d "$O" "$ROOT/l11/src/java/com/jmgo/setting/mqtt/MqttClient.java" "$T/ClientTest.java"
 echo run > "$O/broker.log.ctl"
 python3 "$T/broker.py" 18830 "$O/broker.log" --auth & BP=$!
 sleep 1

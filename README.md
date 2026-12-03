@@ -1,117 +1,99 @@
-# Settings+ for JMGO KD11CN
+# Settings+ L11 for the JMGO N5S Ultra Max (KD11CN)
 
-**An English settings app for the Chinese-market JMGO N5S Ultra Max projector (model KD11CN). It also unlocks firmware features that the original menu hides.**
+**An English version of the Chinese settings app of the JMGO N5S Ultra Max projector (model KD11CN), with the firmware features the original menu hides, such as the dynamic iris.** One command builds it from your own projector and installs it.
 
-The projector's own settings app is a Chinese-only system app. Settings+ is an extra app that you install alongside it. The original app stays installed and keeps working, and Settings+ never modifies or replaces it. Settings+ talks to the same projector services, shows every setting in English, and adds the options the firmware supports but the original menu leaves out.
+Settings+ L11 is installed next to the original settings app (`com.jmgo.setting.x`), which stays untouched. It is built on your computer from the original app that is already on your projector, using the patches and tools of this repository.
 
-> **Not affiliated with JMGO.** Settings+ writes no fan, thermal, laser or protection value and does not modify the firmware. Use it at your own risk; there is no warranty (see [LICENSE](LICENSE)).
+> Unofficial, not affiliated with JMGO. Settings+ writes no fan, thermal, laser or protection value and does not modify the firmware. Use it at your own risk, without warranty.
 
-## What you get compared with the original settings app
+## What it adds compared with the original app
 
-| | Original settings app (Chinese) | Settings+ |
+| | Original settings app (Chinese) | Settings+ L11 |
 |---|---|---|
 | Language | Chinese only | English |
 | Picture: mode, brightness, contrast, black level, gamma, HDR tone mapping, colour temperature (also in kelvin), gamut, colour tuner, sharpness, noise reduction, AI super resolution, anti-rainbow | yes | yes, in English |
 | MEMC motion smoothing | standard levels | standard levels **plus Extreme** |
 | Dynamic iris and manual iris position | hidden | **yes** |
-| AI Dynamic Black Level, dynamic iris | turned off by the firmware when VRR, high refresh rate or low latency is used, and never turned back on | **AutoRestore** turns them back on when those modes end, unless you switched them off yourself (on by default, can be turned off) |
+| AI Dynamic Black Level, dynamic iris | turned off by the firmware when VRR, high refresh rate or low latency is used, and never turned back on | **AutoRestore** turns them back on when those modes end, unless you switched them off yourself |
 | HDR and Dolby Vision screen size and gain, tint (Duv) | hidden | **yes** |
-| Contrast Auto | yes | yes, with a clear message when it conflicts with the dynamic iris |
 | Gaming: VRR, ALLM, high refresh rate, low latency | separate settings | the same settings, plus a **one-key Gaming mode** that switches them in the order the firmware accepts |
 | 3D | Frame Packing hidden | side by side, top/bottom **and Frame Packing (Blu-ray 3D)** |
-| Sound mode, surround, bass, treble, balance; HDMI CEC and ARC | yes | yes, in English |
 | Home Assistant | no | **MQTT with automatic discovery** (picture, light, gaming, 3D, sound, system), off by default |
-| Save and restore your picture settings | no | **yes** |
-| Settings key on the remote | opens the original quick menu | **opens Settings+** as a panel over the picture (press again to close; long press: original settings). Can be turned off |
-| Updates | n/a | **from the app, no computer needed**: stable or alpha channel, settings backed up first |
+| Weather | China only | also Europe (city search with a Latin keyboard) |
+| Settings key on the remote | opens the original quick menu | opens the Settings+ panel over the picture |
+| Updates and backup | no | **in-app updates** (stable or alpha channel) and **settings backup and restore** |
 
-Projection (keystone, focus, zoom, gimbal), Wi-Fi, Bluetooth and the other system pages are not duplicated. Settings+ opens the original app or the Android page for them. MQTT and the automatic update check are **off** until you turn them on.
-
-Settings+ opens as a panel on the left of the screen, over the video or app in front, which keeps playing. The picture pages leave the picture undimmed so you can judge your changes.
-
-Full list, including what is not available yet: [docs/FEATURES.md](docs/FEATURES.md).
-
-## Settings+ L11: the original settings app, translated and extended
-
-Besides the stand-alone app above, this repository can install **Settings+ L11**: your projector's own settings app (package `com.jmgo.setting.x`, version 8.1.1158) turned into an English app with the extra features, installed as a second app (`com.jmgo.setting.clone`) next to the original, which is never touched. It has everything the stand-alone app lists above and keeps the original app's own pages, including the **dynamic iris**, the overlay panel, the settings key and Region Guard.
-
-* **Ready-made APK, one command:** download `install-l11.sh` from the [latest L11 release](../../releases) (names start with `v…-l11-`) and run `bash install-l11.sh 192.168.x.y` (add `--alpha` for test releases). From a clone, the same is `./settingsplus.sh 192.168.x.y --l11`. It checks model and firmware, installs the signed APK and grants every permission, including *install unknown apps* so that the in-app updater works.
-* **Build it yourself from your own projector:** `./settingsplus.sh 192.168.x.y --l11 --build`. The script copies the original settings app from the projector, checks it is the supported version (SHA-256), downloads the build inputs, applies the delta and patches, **checks that the result is identical, file by file, to the tested L11**, signs it with a personal key (`~/.settingsplus/`) and installs it. About 2 minutes after the one-time tool setup (JDK 17 is installed by `./setup.sh`). A build signed with your own key cannot take in-app updates from the releases.
-* **Updates and backup:** the L11 build adds an "Updates & backup" icon (stable or alpha channel, settings saved before each update) and `settingsplus.sh --l11 --backup / --restore` on the computer.
-* Supported: model KD11CN, firmware 1.1.52.6, original settings app 8.1.1158 only. Details of the build: [l11/README.md](l11/README.md).
+Optional features (MQTT, automatic update check) are off until you turn them on.
 
 ## What you need
 
-* A JMGO N5S Ultra Max, Chinese version (model **KD11CN**), with firmware **1.1.52.6**. The installer checks both.
-* For the first installation only: a computer (Linux, macOS, or Windows with WSL) on the same network, with `git` and [adb (Android platform-tools)](https://developer.android.com/tools/releases/platform-tools). After that, updates are done from the projector.
+* A JMGO N5S Ultra Max, Chinese version (model **KD11CN**), firmware **1.1.52.6**. The script checks both and refuses anything else.
+* The projector's **network debugging** (ADB) turned on, and its IP address.
+* A computer (Linux, macOS, or Windows with WSL) on the same network, with `git` and [adb (Android platform-tools)](https://developer.android.com/tools/releases/platform-tools).
 
-## Install (once, about 5 minutes)
+## Install
 
-1. On the projector, enable **network debugging** (ADB) in the developer options and note the projector's IP address.
-2. On the computer:
-   ```sh
-   git clone <this repository URL> settingsplus
-   cd settingsplus
-   ./settingsplus.sh 192.168.x.y
-   ```
-   The IP address is enough: the script finds the ADB port by itself, even a random one (this can take up to a minute). If you know the port, you can also type `192.168.x.y:37123`.
-3. The first time, accept the "Allow debugging?" prompt on the projector screen.
+```sh
+git clone https://github.com/DominoLeChat/jmgo-settings-plus-kd11cn settingsplus
+cd settingsplus
+./install-l11.sh 192.168.x.y
+```
 
-The script checks the model and firmware, then downloads the latest **stable** release from this repository's [Releases](../../releases). It checks the download's size, SHA-256 and signing key, then installs Settings+ next to the original app, which stays untouched. Finally it grants the permissions Settings+ needs and turns on the Settings+ remote keys service. Then press the **settings key** of the remote (or open Settings+ from the app list). Add `--no-settings-key` to keep the original quick menu on that key.
+Replace `192.168.x.y` with the projector's IP address (`192.168.x.y:port` also works). The script finds the ADB port by itself, even a random one. The first time, accept the "Allow debugging?" prompt on the projector. Then it:
 
-* `./settingsplus.sh 192.168.x.y --alpha` installs the latest test (alpha) version instead.
-* `./settingsplus.sh 192.168.x.y --check` only shows what would happen.
+1. checks the model and firmware;
+2. copies the original settings app from your projector (read only) and checks it is the supported version;
+3. installs the build tools once (JDK 17, apktool, … about 5 minutes) and downloads the build inputs of this repository's `l11-inputs` release;
+4. builds Settings+ L11 (about 2 minutes) and **checks that the result is identical, file by file, to the tested L11**;
+5. signs it with a personal key created in `~/.settingsplus/` (back that folder up), installs it and grants every permission, including *install unknown apps* and the accessibility service of the settings key.
 
-Without a computer, you can also copy `SettingsPlus-<version>.apk` from [Releases](../../releases) to a USB stick and open it with the projector's file manager. Features that need permissions only adb can grant (screensaver, wireless ADB toggle, fine volume, equalizer, MQTT "current app" sensor, staying active in standby) then show "permission missing" until you run `./settingsplus.sh` once. In-app updates keep permissions already granted.
+Then press the **settings key** of the remote, or open Settings+ from the app list.
 
-## Updating (from the projector)
+**Without a build:** `./install-l11.sh 192.168.x.y --release` installs the ready-made, signed APK of the latest [release](../../releases) (add `--alpha` for test versions). Each release also carries `install-l11.sh`, which fetches everything by itself: `bash install-l11.sh 192.168.x.y --release`.
 
-Open Settings+ ▸ *System ▸ Updates & backup*:
+Other options: `--check` (read-only), `--backup`, `--restore FILE`, `--update` (refresh this folder to the latest release first), `--no-settings-key`, `--force-firmware` (other firmware, at your own risk).
 
-1. Choose the channel. **Stable** gets tested releases. **Alpha** gets test builds as soon as they are published, and they may contain bugs.
-2. Press *Check for updates*, then *Download and back up*. Settings+ downloads the new version, checks its size, SHA-256 checksum and signing key, and saves your settings.
-3. Press *Install update* and confirm on Android's screen. The first time, Android asks you to allow Settings+ to install apps.
+## Updating
 
-Your settings are kept. You can turn on *Check automatically once a day*: it only tells you that a new version exists and never installs anything by itself. Updating from the computer also works: run `./settingsplus.sh 192.168.x.y` again.
+Open **Settings+ updates & backup** from the app list: choose the channel (**stable** or **alpha**), *Check for updates*, *Download and back up*, then *Install update* and confirm on Android's screen. Your settings are backed up first. Nothing installs by itself.
+
+In-app updates work for the signed release APK (`--release`). A build made on your computer is signed with your own key, which Android refuses to update from a release: update it by running `./install-l11.sh` again.
 
 ## Backing up and restoring settings
 
-* On the computer, `./settingsplus.sh 192.168.x.y --backup` saves the app's settings into `backups/`.
-* `./settingsplus.sh 192.168.x.y --restore backups/settings-….properties` puts them back.
-* On the projector, *System ▸ Updates & backup* has *Back up settings now* and *Restore last backup*, and keeps the last 5 backups. A backup is also made before every update.
+* `./install-l11.sh 192.168.x.y --backup` saves the app's settings into `backups/`; `--restore backups/settings-….properties` puts them back.
+* In the app, *Updates & backup* has *Back up settings now* and *Restore last backup* (last 5 kept). A backup is also made before every update and every reinstall.
 
-Backups are plain text and never include passwords. After restoring on a fresh install, enter your MQTT password again.
+Backups are plain text and never include passwords.
 
 ## Removing it
 
-Uninstall **Settings+** from the projector's app settings, or run `adb uninstall org.settingsplus.kd11cn`. The original settings app is not affected.
+Uninstall **Settings+** (`com.jmgo.setting.clone`) from the projector's app settings, or run `adb uninstall com.jmgo.setting.clone`. The original settings app is not affected.
 
 ## Troubleshooting
 
 | Problem | What to do |
 |---|---|
 | "cannot connect" | Check the IP address and that network debugging is on, then accept the prompt on the projector. |
-| "signed with ANOTHER key" | The installed Settings+ is a personal build (`--build`), not the official release. Type `UNINSTALL` when asked: the script backs up your settings, installs the release and restores them. |
-| Update fails with "Install unknown apps" | Allow it for Settings+ in Android settings ▸ Apps, then press *Install update* again. |
-| An option has no effect | Some options depend on the input signal (3D, VRR). The firmware may refuse them, and Settings+ then shows a message. |
-| Something went wrong | [Open an issue](../../issues) with the script output and `adb logcat -d -s SettingsPlusUpdate AutoRestore GamingMode`. |
+| "signed with ANOTHER key" | A build made on your computer and a release APK use different keys. Type `UNINSTALL` when asked: the script backs up your settings, installs the other one and restores them. |
+| Build stops at a checkpoint | The original settings app is not the supported version, or the inputs are damaged. Nothing was installed. |
+| The settings key still opens the original menu | Check *Accessibility* in Android settings: the Settings+ service must be on (run the script again, without `--no-settings-key`). |
+| Update fails with "Install unknown apps" | Run `./install-l11.sh 192.168.x.y --release` again: it grants that permission. |
+| Something else | [Open an issue](../../issues) with the script output. |
 
 ## For developers
 
-* App source and build: `app/`, plus the device interface notes in [docs/DEVICE_INTERFACE.md](docs/DEVICE_INTERFACE.md). `./settingsplus.sh <IP> --build` builds from your folder and signs with a personal key in `~/.settingsplus/` (such a build cannot take in-app updates from the official releases).
-* Update and backup module: [modules/update/README.md](modules/update/README.md). Releases: [docs/RELEASING.md](docs/RELEASING.md).
+* `install-l11.sh`: the single entry script (adb, build, install, permissions, backup/restore).
+* `l11/`: the generator. `build.sh` runs the whole build with its checks, `apply.sh` applies our patches and builds the APK, `patches/`, `smali-added/`, `src/java` (MQTT) are our changes, `updater/` is the in-app updater and backup, `permissions.txt` the adb permissions, `VERSION` the version of the release line. See [l11/README.md](l11/README.md).
+* `tools/`: JDK 17 pin, build helpers, static checks. `setup.sh` installs the tools. `test/`: offline tests (`test/test_install.sh` with a fake adb, `test/run_client_test.sh`, `l11/updater/test/run_update_test.sh`).
+* Releases are built, checked and signed by GitHub Actions: [docs/RELEASING.md](docs/RELEASING.md). Projector interfaces: [docs/DEVICE_INTERFACE.md](docs/DEVICE_INTERFACE.md).
 
 ## Credits and sources
 
-* Settings+ is a new app. It is inspired by the community "Settings+" modification of the original settings app (by Avlaak and rrrr44, testing by Yurilla) and contains none of its code.
-* The projector's interfaces were documented by studying the original settings app and the firmware. The stand-alone app contains no JMGO code. The L11 variant is built from the original settings app and a delta derived from it and from the community modification above (see the notice below).
-* Home Assistant integration follows the [MQTT discovery](https://www.home-assistant.io/integrations/mqtt/#mqtt-discovery) format.
-* JMGO is a trademark of its owner and is used only to name the compatible projector. Details: [NOTICE](NOTICE), [THIRD_PARTY.md](THIRD_PARTY.md).
-
-## License
-
-Apache License 2.0 ([LICENSE](LICENSE)). The original JMGO software and firmware are not covered by it.
+* Based on the original JMGO settings app of the projector and on the community "Settings+" modification of it (Avlaak, rrrr44; testing by Yurilla).
+* Built with [Apktool](https://github.com/iBotPeaches/Apktool) and Google's R8/d8 and Android build tools. The Home Assistant integration follows the [MQTT discovery](https://www.home-assistant.io/integrations/mqtt/#mqtt-discovery) format.
+* Our own code is under the Apache License 2.0 ([LICENSE](LICENSE)); see [NOTICE](NOTICE) and [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Legal notice
 
-Unofficial project, not affiliated with or endorsed by JMGO. JMGO and its software, firmware and trademarks belong to their owners. The L11 build inputs contain material derived from JMGO's settings app and from a community modification whose licence is unknown; they remain the property of their owners and are provided for personal use on your own projector, without warranty. If you are a rights holder and want something removed, open an issue and it will be taken down.
+Unofficial project, not affiliated with or endorsed by JMGO. JMGO and its software, firmware and trademarks belong to their owners. The build inputs of the `l11-inputs` release contain material derived from JMGO's settings app and from a community modification whose licence is unknown; they remain the property of their owners and are provided for personal use on your own projector, without warranty. If you are a rights holder and want something removed, open an issue and it will be taken down.

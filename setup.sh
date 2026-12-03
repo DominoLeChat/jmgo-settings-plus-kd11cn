@@ -16,7 +16,7 @@ SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
 # JDK 17 is checked by its version, not by "some javac exists": a preinstalled JDK 21 must not be accepted.
 if ! jdk17_find >/dev/null || ! command -v zipalign >/dev/null || ! command -v apksigner >/dev/null; then
   $SUDO apt-get update -qq
-  $SUDO apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt zip unzip git curl python3 ca-certificates clang lld
+  $SUDO apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt zip unzip xz-utils git curl python3 ca-certificates openssl
 fi
 jdk17_install          # make JDK 17 the system default (update-alternatives java/javac/jar)
 pin_jdk17              # stops with a clear message if java/javac are not 17

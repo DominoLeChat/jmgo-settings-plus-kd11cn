@@ -1,18 +1,14 @@
-JMGO Settings+ (KD11CN) — patches, MQTT module and build scripts
+Settings+ L11 for the JMGO N5S Ultra Max (KD11CN)
 Copyright 2026 The contributors of this repository
 
-This product includes only original work of the contributors, licensed under the
-Apache License, Version 2.0 (see LICENSE).
+The original code of this repository (scripts, patches' added lines, MQTT module, updater, tests, documentation)
+is licensed under the Apache License, Version 2.0 (see LICENSE).
 
-This repository does NOT contain, and is NOT a licence to, the following material,
-which remains the property of its respective owners:
-  * JMGO's Settings application and its resources, code, assets and trademarks
-    (JMGO and related names are trademarks of their owner);
-  * the community modification "JMGO Settings+ 1.19-hotfix-en9" used as the build base
-    (credited in-app: Avlaak and rrrr44; testing by Yurilla);
-  * any firmware, framework or platform file (Android / vendor), and the Android SDK jar;
-  * third-party tools downloaded by setup.sh (Apache Apktool, Google r8/d8, Android build tools).
+The following remains the property of its owners and is not licensed by this project:
+  * JMGO's settings application (code, resources, assets) and the JMGO name and trademarks;
+  * the community modification of that application (credited in-app and in the README);
+  * firmware, framework and platform files, and the Android SDK jar;
+  * third-party tools downloaded by setup.sh (Apache Apktool, Google R8/d8, Android build tools).
 
-The APK produced by apply.sh is a derivative of proprietary software. It is for the
-builder's own device and must not be redistributed. "Not affiliated with JMGO."
-See THIRD_PARTY.md for details.
+The APK built by this project is a derivative of the original settings app, for use on the builder's own
+projector. "Not affiliated with JMGO." See THIRD_PARTY.md.
