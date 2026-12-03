@@ -1,3 +1,4 @@
+import org.settingsplus.core.Backends;
 import org.settingsplus.core.Item;
 import org.settingsplus.hw.Device;
 import org.settingsplus.hw.Middleware;
@@ -31,6 +32,13 @@ public class LogicTest {
         check(s.next(6500, 1) == 6600, "slider step");
         check(s.label(6500).equals("6500 K"), "slider label with unit");
 
+        int[] pr = Backends.parsePair("120:13");
+        check(pr != null && pr[0] == 120 && pr[1] == 13, "screen pair parsed");
+        check(Backends.parsePair("40:13") == null && Backends.parsePair("") == null && Backends.parsePair(null) == null, "bad screen pair rejected");
+        check(Backends.parseDuv("-0.012") == -12 && Backends.parseDuv("0.0") == 0 && Backends.parseDuv("x") == Middleware.UNAVAILABLE, "duv parsed");
+        check(Backends.formatDuv(-12).equals("-0.012") && Backends.formatDuv(0).equals("0.0") && Backends.formatDuv(32).equals("0.032"), "duv formatted");
+        Item g = new Item("g", Item.Type.SLIDER, "Gain").scale(10, 1);
+        check(g.label(15).equals("1.5"), "scaled label");
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

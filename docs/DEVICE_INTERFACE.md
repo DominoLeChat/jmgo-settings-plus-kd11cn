@@ -57,6 +57,10 @@ All keys are in `app/src/org/settingsplus/hw/Keys.java`. Summary (write key / re
 | Local contrast, AI zone contrast, smooth gradation | 0x501, 0x581, 0x504 | 0 off … 3 high | A |
 | HDR tone mapping | 0x502 | 3 off, 1 medium, 2 high | A |
 | Shadow detail | 0x580 | 0–20 | A |
+| HDR screen size / gain (string) | 0x564 via setString/getString (transactions 3/4) | `"size:gain"`, size 60–300 inches step 10, gain ×10 5–20; only applied while HDR tone mapping = 2 | A, T (K5) |
+| Dolby Vision screen size / gain (string) | 0x561 via setString/getString | same format and ranges | A, T (K5) |
+| Tint, Duv (string) | 0x585 via setString/getString | decimal `"-0.032"` … `"0.032"`, step 0.002; automatic colour temperature switched off first | A, *to test* |
+| HDMI colour range | 0x18 / 0x400 | 0 full (0–255), 1 limited (16–235), 2 auto | A, T (earlier line) |
 | AI picture engine, AI super resolution | 0x507, 0x3b / 0x423 | 0/1 | A, *to test* |
 | Per-colour hue / saturation | 0x521–0x527 / 0x511–0x517 | 0–100 (R G B C M Y skin) | A |
 | High refresh rate | 0x40 / 0x428 | 0/1; cannot be turned off while VRR is on | A, T |

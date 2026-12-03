@@ -135,6 +135,24 @@ public final class Catalog {
         p.add(levels("ai_zone_contrast", "AI zone contrast", Backends.tv(Keys.AI_ZONE_CONTRAST, Keys.AI_ZONE_CONTRAST)).profile());
         p.add(choice("hdr_tone_mapping", "HDR tone mapping", Backends.tv(Keys.HDR_TONE_MAPPING, Keys.HDR_TONE_MAPPING),
             new int[]{3, 1, 2}, "Off", "Medium", "High").summary("Applies to HDR sources").profile());
+        final String needDynamic = "Set HDR tone mapping to High (dynamic mapping) first.";
+        Item.Guard dynamic = new Item.Guard() {
+            public String check(Context c, int v) {
+                return Middleware.get().tvGet(Keys.HDR_TONE_MAPPING) == 2 ? null : needDynamic;
+            }
+        };
+        Item hs = slider("hdr_screen_size", "HDR screen size", Backends.screenPair(Keys.HDR_SCREEN_PARAM, 0), 60, 300)
+            .unit(" in").summary("Used by HDR dynamic mapping").guard(dynamic).profile();
+        hs.step = 10;
+        p.add(hs);
+        p.add(slider("hdr_screen_gain", "HDR screen gain", Backends.screenPair(Keys.HDR_SCREEN_PARAM, 1), 5, 20)
+            .scale(10, 1).summary("Used by HDR dynamic mapping").guard(dynamic).profile());
+        Item ds = slider("dv_screen_size", "Dolby Vision screen size", Backends.screenPair(Keys.DV_SCREEN_PARAM, 0), 60, 300)
+            .unit(" in").summary("Used when playing Dolby Vision").profile();
+        ds.step = 10;
+        p.add(ds);
+        p.add(slider("dv_screen_gain", "Dolby Vision screen gain", Backends.screenPair(Keys.DV_SCREEN_PARAM, 1), 5, 20)
+            .scale(10, 1).summary("Used when playing Dolby Vision").profile());
         p.add(info("hdr_status", "HDR signal", new Item.Info() {
             public String text(Context c) {
                 int v = Middleware.get().tvGet(Keys.GET_HDR_STATUS, 1);
@@ -152,6 +170,16 @@ public final class Catalog {
         cct.step = 100;
         cct.summary("Switches automatic colour temperature off first");
         p.add(cct);
+        Item duv = slider("duv", "Tint (Duv)", new Item.Backend() {
+            public int read(Context c) { return Backends.parseDuv(Middleware.get().tvGetString(Keys.DUV)); }
+            public boolean write(Context c, int v) {
+                Middleware mw = Middleware.get();
+                if (mw.tvGet(Keys.GET_COLOR_TEMP_AUTO) == 1) mw.tvSet(Keys.SET_COLOR_TEMP_AUTO, 0, -1);
+                return mw.tvSetString(Keys.DUV, Backends.formatDuv(v)) >= 0;
+            }
+        }, -32, 32).scale(1000, 3).summary("Green (-) to magenta (+) at the chosen colour temperature").profile();
+        duv.step = 2;
+        p.add(duv);
         p.add(slider("saturation", "Saturation", Backends.pic(Keys.SET_SATURATION, Keys.GET_SATURATION), 0, 100).profile());
         p.add(slider("hue", "Hue", Backends.pic(Keys.SET_HUE, Keys.GET_HUE), 0, 100).profile());
         p.add(choice("color_gamut", "Colour gamut", Backends.tv(Keys.SET_COLOR_SPACE, Keys.GET_COLOR_SPACE),
@@ -274,6 +302,8 @@ public final class Catalog {
         p.add(toggle("stream_low_latency", "Streaming low latency", Backends.tv(Keys.STREAM_LOW_LATENCY, Keys.STREAM_LOW_LATENCY)));
         p.add(toggle("hdmi_cec", "HDMI CEC", Backends.tv(Keys.SET_HDMI_CEC, Keys.GET_HDMI_CEC)));
         p.add(toggle("hdmi_arc", "HDMI ARC", Backends.tv(Keys.SET_HDMI_ARC, Keys.GET_HDMI_ARC)));
+        p.add(choice("hdmi_color_range", "HDMI colour range", Backends.tv(Keys.SET_COLOR_RANGE, Keys.GET_COLOR_RANGE),
+            new int[]{2, 0, 1}, "Auto", "Full (0-255)", "Limited (16-235)").profile());
         p.add(info("input_signal", "Input signal", new Item.Info() {
             public String text(Context c) {
                 Middleware mw = Middleware.get();

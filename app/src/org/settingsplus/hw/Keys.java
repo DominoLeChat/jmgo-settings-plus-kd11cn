@@ -36,7 +36,10 @@ public final class Keys {
     public static final int DARK_DETAIL = 0x580;                               // "shadow detail"
     public static final int AI_ZONE_CONTRAST = 0x581;
     public static final int CCT = 0x584;                                       // colour temperature in kelvin
-    public static final int DUV = 0x585;                                       // string
+    public static final int DUV = 0x585;                                       // string: Duv as a decimal ("-0.012")
+    public static final int DV_SCREEN_PARAM = 0x561;                           // string "size:gain" (Dolby Vision)
+    public static final int HDR_SCREEN_PARAM = 0x564;                          // string "size:gain" (HDR dynamic mapping)
+    public static final int SET_COLOR_RANGE = 0x18, GET_COLOR_RANGE = 0x400;   // 0 full, 1 limited, 2 auto
     public static final int HUE_RED = 0x521, SAT_RED = 0x511;                  // +1 per colour: R G B C M Y skin
     public static final int GET_HDR_STATUS = 0x3f9;                            // read with argument 1
     public static final int SET_COLOR_TEMP_AUTO = 0x29, GET_COLOR_TEMP_AUTO = 0x411;

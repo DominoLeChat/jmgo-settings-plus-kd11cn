@@ -54,6 +54,8 @@ public final class Item {
     public String[] labels;
     public int min, max, step = 1;
     public String unit = "";
+    /** Display only: the value shown is v / scale with this many decimals (e.g. gain 15 shown as 1.5). */
+    public int scale = 1, decimals = 0;
     /** Value is saved by "Save projector settings" and can be restored. */
     public boolean profile;
     /** Writes touch the projector: only allowed when {@link org.settingsplus.hw.Device#writesAllowed()}. */
@@ -72,6 +74,7 @@ public final class Item {
     public Item after(After a) { after = a; return this; }
     public Item profile() { profile = true; return this; }
     public Item unit(String u) { unit = u; return this; }
+    public Item scale(int s, int d) { scale = s; decimals = d; return this; }
     public Item confirm(String question) { confirm = question; return this; }
     public Item refused(String msg) { refusedMessage = msg; return this; }
     public Item status(Info i) { status = i; return this; }
@@ -85,7 +88,9 @@ public final class Item {
             case CHOICE:
                 for (int i = 0; i < values.length; i++) if (values[i] == v) return labels[i];
                 return "Other (" + v + ")";
-            case SLIDER: return v + unit;
+            case SLIDER:
+                if (scale == 1) return v + unit;
+                return String.format(java.util.Locale.ROOT, "%." + decimals + "f", v / (double) scale) + unit;
             default: return "";
         }
     }
