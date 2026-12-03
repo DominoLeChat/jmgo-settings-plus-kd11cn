@@ -1,11 +1,9 @@
 package org.settingsplus.feature;
 
 import android.app.Notification;
-import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 import org.settingsplus.mqtt.MqttService;
@@ -22,13 +20,10 @@ public final class BackgroundService extends Service {
     /** Starts or stops the service to match the current options. Safe to call often. */
     public static void sync(Context c) {
         Context app = c.getApplicationContext();
-        boolean needed = AutoRestore.enabled(app) || MqttService.isEnabled(app);
+        boolean needed = AutoRestore.enabled(app) || MqttService.isEnabled(app) || org.settingsplus.extra.Equalizer.isEnabled(app);
         Intent i = new Intent(app, BackgroundService.class);
-        try {
-            if (!needed) { app.stopService(i); return; }
-            if (Build.VERSION.SDK_INT >= 26) Context.class.getMethod("startForegroundService", Intent.class).invoke(app, i);
-            else app.startService(i);
-        } catch (Throwable t) { Log.w(TAG, "background service: " + t); }
+        if (!needed) { try { app.stopService(i); } catch (Throwable t) { Log.w(TAG, "background service: " + t); } return; }
+        Notifications.startForeground(app, i);
     }
 
     @Override public void onCreate() {
@@ -40,36 +35,20 @@ public final class BackgroundService extends Service {
         Context c = getApplicationContext();
         if (AutoRestore.enabled(c)) AutoRestore.get(c).start(); else AutoRestore.get(c).stop();
         MqttService.applySettings(c);
-        if (!AutoRestore.enabled(c) && !MqttService.isEnabled(c)) stopSelf();
+        org.settingsplus.extra.AudioRoute.watch(c);
+        if (!AutoRestore.enabled(c) && !MqttService.isEnabled(c) && !org.settingsplus.extra.Equalizer.isEnabled(c)) stopSelf();
         return START_STICKY;
     }
 
     @Override public void onDestroy() {
         AutoRestore.get(this).stop();
+        org.settingsplus.extra.AudioRoute.unwatch(this);
         super.onDestroy();
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }
 
-    @SuppressWarnings("deprecation")
     private Notification buildNotification() {
-        Notification.Builder b;
-        if (Build.VERSION.SDK_INT >= 26) {
-            try {
-                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                Class<?> ch = Class.forName("android.app.NotificationChannel");
-                Object channel = ch.getConstructor(String.class, CharSequence.class, int.class)
-                    .newInstance(CHANNEL, "Background features", 1 /* IMPORTANCE_MIN */);
-                NotificationManager.class.getMethod("createNotificationChannel", ch).invoke(nm, channel);
-                b = (Notification.Builder) Notification.Builder.class.getConstructor(Context.class, String.class).newInstance(this, CHANNEL);
-            } catch (Throwable t) { b = new Notification.Builder(this); }
-        } else {
-            b = new Notification.Builder(this).setPriority(Notification.PRIORITY_MIN);
-        }
-        return b.setSmallIcon(org.settingsplus.R.drawable.ic_notification)
-            .setContentTitle("Settings+")
-            .setContentText("AutoRestore / MQTT running")
-            .setOngoing(true)
-            .build();
+        return Notifications.ongoing(this, CHANNEL, "Background features", "Background features running");
     }
 }
