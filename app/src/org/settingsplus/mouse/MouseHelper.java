@@ -1,21 +1,14 @@
 package org.settingsplus.mouse;
 
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
-import android.content.ServiceConnection;
 import android.net.LocalSocket;
 import android.net.LocalSocketAddress;
-import android.os.IBinder;
-import android.os.Parcel;
 import android.os.SystemClock;
 import android.util.Log;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Client of the native helper (app/native/mouse_helper.c) that gives the air mouse a real system mouse
@@ -26,9 +19,6 @@ import java.util.concurrent.TimeUnit;
 final class MouseHelper {
     static final String TAG = RemoteLink.TAG;
     static final String LIB = "libsettingsplus_mouse.so", SOCKET = "settingsplus_mouse_v1";
-    static final String OEM_PACKAGE = "com.jmgo.systemapi", OEM_SERVICE = "com.jmgo.systemapi.SettingService";
-    static final String OEM_DESCRIPTOR = "com.jmgo.systemapi.ISettings";
-    static final int TX_EXEC_COMMAND = 10;
     static final int SYSTEM_UID = 1000, SHELL_UID = 2000;
 
     private final LocalSocket socket;
@@ -61,34 +51,7 @@ final class MouseHelper {
     }
 
     /** Asks the projector's system service to run {@code command}. */
-    static boolean launch(Context c, final String command) {
-        final CountDownLatch done = new CountDownLatch(1);
-        final boolean[] ok = {false};
-        ServiceConnection conn = new ServiceConnection() {
-            public void onServiceConnected(ComponentName n, final IBinder b) {
-                new Thread(new Runnable() { public void run() {
-                    Parcel data = Parcel.obtain(), reply = Parcel.obtain();
-                    try {
-                        data.writeInterfaceToken(OEM_DESCRIPTOR);
-                        data.writeString(command);
-                        b.transact(TX_EXEC_COMMAND, data, reply, 0);
-                        reply.readException();
-                        ok[0] = true;
-                    } catch (Exception e) {
-                        Log.w(TAG, "helper: system service refused: " + e);
-                    } finally { data.recycle(); reply.recycle(); done.countDown(); }
-                } }, "mouse-helper-start").start();
-            }
-            public void onServiceDisconnected(ComponentName n) { done.countDown(); }
-        };
-        Intent i = new Intent().setClassName(OEM_PACKAGE, OEM_SERVICE);
-        try {
-            if (!c.bindService(i, conn, Context.BIND_AUTO_CREATE)) { Log.w(TAG, "helper: system service not found"); c.unbindService(conn); return false; }
-        } catch (RuntimeException e) { Log.w(TAG, "helper: bind: " + e); return false; }
-        try { done.await(5, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-        try { c.unbindService(conn); } catch (RuntimeException ignored) { }
-        return ok[0];
-    }
+    static boolean launch(Context c, String command) { return org.settingsplus.hw.SystemApi.exec(c, command); }
 
     private static MouseHelper connect() {
         LocalSocket s = new LocalSocket();

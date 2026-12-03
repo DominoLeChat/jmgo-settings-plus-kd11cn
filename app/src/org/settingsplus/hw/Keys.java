@@ -72,6 +72,8 @@ public final class Keys {
     // ---- DLP ----
     public static final int DLP_FW_VERSION = 0x7e, DLP_MODEL = 0x7f;           // strings
     public static final int DLP_ANTI_RAINBOW = 0x20a;
+    /** IMAX mode (0/1), same key to read and write. */
+    public static final int DLP_IMAX = 0x183;
     public static final int DLP_APERTURE_GEARS = 0x212;                       // number of iris positions
     public static final int DLP_APERTURE_GEAR = 0x213;
     public static final int DLP_DYNAMIC_IRIS = 0x214;
