@@ -19,6 +19,8 @@
     <uses-permission android:name="android.permission.BLUETOOTH"/>
     <!-- Send from phone: files saved in Download/SettingsPlus (granted by the installer) -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <!-- Voice typing in the Settings+ keyboard (asked only when the user chooses Voice) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- UPDATE_MODULE_PERMISSIONS -->
 
     <uses-feature android:name="android.software.leanback" android:required="false"/>
@@ -71,6 +73,13 @@
             </intent-filter>
         </receiver>
 
+        <service android:name=".ime.Keyboard" android:exported="true" android:label="@string/keyboard_name"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/keyboard_method"/>
+        </service>
+        <activity android:name=".ime.KeyboardPermission" android:exported="false" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
         <service android:name=".key.SettingsKeyService" android:exported="true"
             android:label="@string/settings_key_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">

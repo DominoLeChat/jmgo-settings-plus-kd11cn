@@ -3,4 +3,6 @@
     <string name="app_name">Settings+</string>
     <string name="settings_key_label">Settings+ remote keys</string>
     <string name="settings_key_description">Runs the remote-key actions you choose in Settings+ (the settings key opens Settings+), fine volume, and the air mouse (OK clicks at the pointer). It sees key presses and the name of the app in front, never the screen content.</string>
+    <string name="keyboard_subtype">English, French, Russian</string>
+    <string name="keyboard_name">Settings+ keyboard</string>
 </resources>

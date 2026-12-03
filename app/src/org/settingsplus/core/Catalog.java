@@ -112,6 +112,8 @@ public final class Catalog {
             .summary("AI optimisation for different video types").profile());
         p.add(toggle("anti_rainbow", "Rainbow moiré suppression", Backends.dlp(Keys.DLP_ANTI_RAINBOW))
             .summary("Unavailable when high refresh rate or VRR is on").profile());
+        p.add(toggle("imax", "IMAX mode", Backends.dlp(Keys.DLP_IMAX))
+            .summary("The firmware's IMAX picture mode").refused("The projector refused IMAX mode right now."));
         return p;
     }
 
@@ -357,6 +359,7 @@ public final class Catalog {
         p.add(org.settingsplus.extra.FineVolume.item());
         p.add(link("equalizer", org.settingsplus.extra.Equalizer.page()));
         p.add(link("night_sound", org.settingsplus.extra.NightSound.page()));
+        p.add(link("voice_sound", org.settingsplus.extra.VoiceSound.page()));
         p.add(action("android_sound", "Android sound settings", openIntent(new Intent(Settings.ACTION_SOUND_SETTINGS))));
         return p;
     }
@@ -412,6 +415,8 @@ public final class Catalog {
         p.add(link("screensaver", org.settingsplus.extra.Screensaver.page()));
         p.add(link("wireless_adb", org.settingsplus.extra.WirelessAdb.page()));
         p.add(link("region_guard", org.settingsplus.region.RegionGuard.page()));
+        p.add(link("system_tweaks", org.settingsplus.extra.SystemTweaks.page()));
+        p.add(link("keyboard", org.settingsplus.ime.KeyboardSettings.page()));
         p.add(action("wifi", "Wi-Fi", openIntent(new Intent(Settings.ACTION_WIFI_SETTINGS))));
         p.add(action("bluetooth", "Bluetooth", openIntent(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))));
         p.add(action("datetime", "Date & time", openIntent(new Intent(Settings.ACTION_DATE_SETTINGS))));

@@ -11,5 +11,7 @@ public final class BootReceiver extends BroadcastReceiver {
         org.settingsplus.extra.WirelessAdb.start(c);
         org.settingsplus.extra.VideoDimmer.restore(c);
         org.settingsplus.region.RegionGuard.restore(c);
+        org.settingsplus.extra.SystemTweaks.restore(c);
+        org.settingsplus.extra.VoiceSound.reapply(c);
     }
 }

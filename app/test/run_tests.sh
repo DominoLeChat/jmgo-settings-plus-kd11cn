@@ -34,8 +34,19 @@ CLS="$APP/../out/build/classes"
 if [ -d "$CLS/org/settingsplus/extra" ]; then
   javac -nowarn -encoding UTF-8 -cp "$CLS:$AJ" -d "$O/extras" "$HERE/ExtrasTest.java"
   java -cp "$O/extras:$CLS:${EXTRA_BOOTCLASSPATH:+$EXTRA_BOOTCLASSPATH:}$AJ" ExtrasTest
+  javac -nowarn -encoding UTF-8 -cp "$CLS:$AJ" -d "$O/extras" "$HERE/FirmwareSoundTest.java" "$HERE/KeyboardTest.java"
+  java -cp "$O/extras:$CLS:${EXTRA_BOOTCLASSPATH:+$EXTRA_BOOTCLASSPATH:}$AJ" org.settingsplus.extra.FirmwareSoundTest
+  java -cp "$O/extras:$CLS:${EXTRA_BOOTCLASSPATH:+$EXTRA_BOOTCLASSPATH:}$AJ" org.settingsplus.ime.KeyboardTest
 else
   echo "SKIP extras test (run app/build.sh first)"
+fi
+if [ "$(uname -sm)" = "Linux x86_64" ] && command -v gcc >/dev/null; then
+  mkdir -p "$O/audio"
+  gcc -shared -fPIC -o "$O/audio/vendor.mediatek.api.mtktvapi-aidl-client.so" "$HERE/audio_bridge_test.c"
+  gcc -shared -fPIC -Wall -Wextra -Werror -o "$O/audio/libsettingsplus_audio.so" "$APP/native/audio_bridge.c" -ldl
+  LD_LIBRARY_PATH="$O/audio" python3 -I "$HERE/audio_bridge_test.py" "$O/audio/libsettingsplus_audio.so"
+else
+  echo "SKIP audio bridge test (needs Linux x86_64 with gcc)"
 fi
 # MQTT client (same test as the original module, run against this app's copy of the client)
 mkdir -p "$O/mqtt"
