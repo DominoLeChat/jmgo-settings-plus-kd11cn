@@ -22,12 +22,30 @@ A release is **source only**. Never attach an APK: the patch-based build is a de
    Review the draft on GitHub, then publish it (`gh release edit vX.Y --draft=false`). Do **not** pass any `.apk`.
 6. Verify the download hash matches the notes.
 
-## B. Release of the Settings+ app (no APK)
+## B. Release of the Settings+ app (APK, stable or alpha)
 
-Users build and sign the app on their own computer (`settingsplus.sh`), so a release is a git tag plus a small manifest. Never attach an APK.
+Releases are built, signed and published by GitHub Actions (`.github/workflows/release.yml`) when a version tag is pushed. Nobody handles the APK by hand.
 
-1. Same audit as A.1. Bump `app/VERSION` (`<versionName> <versionCode>`, versionCode strictly higher).
-2. Check on a test projector: `./settingsplus.sh <IP> --check`, then a real install over the previous release (`./settingsplus.sh <IP>`). Settings must survive, and a backup must appear in `backups/`.
-3. Tag: `git tag -a vX.Y.Z -m "Settings+ X.Y.Z" && git push origin vX.Y.Z`. `settingsplus.sh --update` checks out the highest `v*` tag.
-4. Write `update.properties` (format in `modules/update/README.md`) with the same versionCode/versionName.
-5. `gh release create vX.Y.Z update.properties --title "Settings+ X.Y.Z" --notes-file notes.md --draft`, review, publish, and keep "Set as latest release" ticked: the in-app check reads the latest release.
+**One-time setup (maintainer):**
+1. Create the project signing key **once**, keep it offline with a backup (losing it means every user has to reinstall):
+   ```sh
+   keytool -genkeypair -keystore settingsplus-release.p12 -storetype PKCS12 -alias settingsplus \
+           -keyalg RSA -keysize 3072 -validity 36500 -dname "CN=Settings+"
+   ```
+2. Store it as repository secrets (Settings ▸ Secrets and variables ▸ Actions), from the folder holding the key:
+   ```sh
+   base64 -w0 settingsplus-release.p12 | gh secret set SETTINGSPLUS_KEYSTORE_B64
+   gh secret set SETTINGSPLUS_KS_PASS          # type the keystore password when asked
+   ```
+3. The repository must be **public** so that projectors can download releases without an account.
+
+**Each release:**
+1. Same audit as A.1.
+2. Set `app/VERSION` to `<versionName> <versionCode>`, for example `1.0.2-alpha.1 4002` or `1.0.2 4003`. The versionCode must be strictly higher than the channel's current one; the workflow refuses otherwise. Merge to `main`.
+3. Tag that commit and push the tag: `git tag -a v1.0.2-alpha.1 -m "Settings+ 1.0.2-alpha.1" && git push origin v1.0.2-alpha.1`.
+   * A tag with a `-` (`v1.0.2-alpha.1`) creates a **pre-release** and updates the **alpha** channel only.
+   * A plain tag (`v1.0.2`) creates a normal release and updates **both** channels.
+4. The workflow builds the app with `UpdateConfig.REPO` set to this repository and signs it with the project key. It then publishes the release with the APK and rewrites `stable.properties` / `alpha.properties` in the `channels` pre-release. Do not delete that pre-release.
+5. On the projector: *Check for updates* on the matching channel must offer the new version.
+
+Rollback of a bad release: publish a fixed version with a **higher** versionCode. Android refuses downgrades in place.

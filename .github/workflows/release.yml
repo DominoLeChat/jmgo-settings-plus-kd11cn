@@ -1,0 +1,64 @@
+# Builds, signs and publishes Settings+ when a version tag is pushed.
+#   vX.Y.Z          -> stable release; the stable AND alpha channels point to it
+#   vX.Y.Z-alpha.N  -> pre-release;    only the alpha channel points to it
+# app/VERSION must already say "X.Y.Z[-alpha.N] <versionCode>" in the tagged commit, with a versionCode higher than
+# the channel's current one. Channel files live as assets of the fixed pre-release "channels".
+# Secrets (Settings > Secrets and variables > Actions): SETTINGSPLUS_KEYSTORE_B64 (base64 of the PKCS12 keystore,
+# alias "settingsplus") and SETTINGSPLUS_KS_PASS. They never leave this job; the key is deleted at the end.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tag and version
+        run: |
+          read -r VN VC < app/VERSION
+          [ "v$VN" = "$TAG" ] || { echo "::error::tag $TAG does not match app/VERSION ($VN)"; exit 1; }
+          case "$TAG" in *-*) CHANNELS=alpha; PRE=--prerelease;; *) CHANNELS="stable alpha"; PRE="";; esac
+          { echo "CHANNELS=$CHANNELS"; echo "PRE=$PRE"; } >> "$GITHUB_ENV"
+          for ch in stable alpha; do
+            if gh release download channels -p "$ch.properties" -O "/tmp/old-$ch" -R "$GITHUB_REPOSITORY" 2>/dev/null; then
+              old=$(sed -n 's/^versionCode=//p' "/tmp/old-$ch")
+              if [ "$VC" -le "${old:-0}" ] && [[ " $CHANNELS " == *" $ch "* ]]; then
+                echo "::error::versionCode $VC is not higher than the $ch channel's $old"; exit 1; fi
+            fi
+          done
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt
+          sudo apt-get install -y --no-install-recommends aapt2 || true   # package name differs between releases; build.sh reports if aapt2 is missing
+          ./setup.sh
+      - name: Point the updater at this repository
+        run: sed -i "s#public static final String REPO = \"\";#public static final String REPO = \"$GITHUB_REPOSITORY\";#" modules/update/src/java/com/jmgo/setting/update/UpdateConfig.java && grep -q "REPO = \"$GITHUB_REPOSITORY\"" modules/update/src/java/com/jmgo/setting/update/UpdateConfig.java
+      - name: Build and sign
+        env:
+          KS_B64: ${{ secrets.SETTINGSPLUS_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.SETTINGSPLUS_KS_PASS }}
+        run: |
+          [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] || { echo "::error::signing secrets are missing"; exit 1; }
+          umask 077; printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/key.p12"
+          app/build.sh --keystore "$RUNNER_TEMP/key.p12" --ks-alias settingsplus --ks-pass env:KS_PASS --out out
+          rm -f "$RUNNER_TEMP/key.p12"
+          ls out/SettingsPlus-*.apk
+      - name: Publish release and channels
+        run: |
+          APK=$(ls out/SettingsPlus-*.apk); NOTES="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+          gh release create "$TAG" "$APK" $PRE --verify-tag --title "Settings+ ${TAG#v}" --generate-notes -R "$GITHUB_REPOSITORY"
+          gh release view channels -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create channels --prerelease --title "Update channels (used by the app, do not delete)" \
+              --notes "stable.properties and alpha.properties tell Settings+ which release to install." -R "$GITHUB_REPOSITORY"
+          for ch in $CHANNELS; do
+            scripts/make_channel_file.sh "$APK" "$TAG" "$ch" --out out/channels --notes "$NOTES"
+            gh release upload channels "out/channels/$ch.properties" --clobber -R "$GITHUB_REPOSITORY"
+          done

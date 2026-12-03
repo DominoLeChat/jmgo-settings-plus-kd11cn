@@ -16,10 +16,11 @@ public final class UpdateTest {
     static void check(String name, boolean ok) { if (ok) passes++; else fails++; System.out.println((ok ? "PASS " : "FAIL ") + name); }
 
     static String manifest(String extra) {
-        return "format=1\npackage=org.settingsplus.kd11cn\nversionCode=3863\nversionName=1.0.0\n" + extra;
+        return "format=1\nchannel=alpha\npackage=org.settingsplus.kd11cn\nversionCode=3863\nversionName=1.0.0\ntag=v1.0.0\napk=SettingsPlus-1.0.0.apk\n"
+                + "size=5\nsha256=" + Hashing.sha256("hello".getBytes()) + "\nsignerSha256=" + repeat('a', 64) + "\n" + extra;
     }
 
-    static UpdateInfo parse(String s) throws Exception { return UpdateInfo.parse(new ByteArrayInputStream(s.getBytes("UTF-8"))); }
+    static UpdateInfo parse(String s) throws Exception { return UpdateInfo.parse(new ByteArrayInputStream(s.getBytes("UTF-8")), "https://github.com/o/r/releases/download/"); }
 
     static boolean rejects(String s) { try { parse(s); return false; } catch (Exception e) { return true; } }
 
@@ -34,7 +35,7 @@ public final class UpdateTest {
 
         // ---- manifest
         UpdateInfo i = parse(manifest("minFirmware=1.1.52.6\nmodel=KD11CN\n"));
-        check("manifest parsed", i.versionCode == 3863 && "1.0.0".equals(i.versionName) && "KD11CN".equals(i.models));
+        check("manifest parsed", i.versionCode == 3863 && i.apkUrl.equals("https://github.com/o/r/releases/download/v1.0.0/SettingsPlus-1.0.0.apk") && "alpha".equals(i.channel) && i.size == 5);
         check("compatible", i.incompatibility("org.settingsplus.kd11cn", 3862, "KD11CN", "1.1.52.6") == null);
         check("same version refused", "Already up to date".equals(i.incompatibility("org.settingsplus.kd11cn", 3863, "KD11CN", "1.1.52.6")));
         check("other package refused", i.incompatibility("com.other", 1, "KD11CN", "1.1.52.6") != null);
@@ -42,9 +43,13 @@ public final class UpdateTest {
         check("old firmware refused", i.incompatibility("org.settingsplus.kd11cn", 1, "KD11CN", "1.1.31.25") != null);
         check("unknown firmware refused", i.incompatibility("org.settingsplus.kd11cn", 1, "KD11CN", null) != null);
         check("bad format rejected", rejects(manifest("").replace("format=1", "format=2")));
+        check("path traversal in apk name rejected", rejects(manifest("").replace("apk=SettingsPlus-1.0.0.apk", "apk=../../evil.apk")));
+        check("url in apk name rejected", rejects(manifest("").replace("apk=SettingsPlus-1.0.0.apk", "apk=https://evil/x.apk")));
+        check("short sha rejected", rejects(manifest("").replace("signerSha256=" + repeat('a', 64), "signerSha256=abc")));
+        check("oversize rejected", rejects(manifest("").replace("size=5", "size=999999999999")));
         check("http notes rejected", rejects(manifest("notes=http://example.invalid/\n")));
-        check("bad versionName rejected", rejects(manifest("").replace("versionName=1.0.0", "versionName=1.0 <script>")));
-        check("bad model list rejected", rejects(manifest("model=KD11CN;rm\n")));
+        check("tag with path rejected", rejects(manifest("").replace("tag=v1.0.0", "tag=v1/../../x")));
+        check("unknown channel rejected", rejects(manifest("").replace("channel=alpha", "channel=beta")));
         check("missing field rejected", rejects(manifest("").replace("versionName=1.0.0\n", "")));
 
         // ---- backup codec
@@ -81,17 +86,22 @@ public final class UpdateTest {
         if (a.length >= 2) {
             int port = Integer.parseInt(a[0]);
             File root = new File(a[1]);
-            FileOutputStream fo = new FileOutputStream(new File(root, "update.properties")); fo.write(manifest("").getBytes("UTF-8")); fo.close();
-            byte[] big0 = new byte[300 * 1024];
-            fo = new FileOutputStream(new File(root, "big")); fo.write(big0); fo.close();
+            byte[] apk = new byte[300 * 1024];
+            new java.util.Random(1).nextBytes(apk);
+            FileOutputStream fo = new FileOutputStream(new File(root, "app.apk")); fo.write(apk); fo.close();
             String base = "http://127.0.0.1:" + port + "/";
-            UpdateInfo got = UpdateInfo.parse(new ByteArrayInputStream(HttpFetch.getBytes(base + "update.properties", UpdateConfig.MAX_MANIFEST_BYTES)));
-            check("manifest fetched over loopback", got.versionCode == 3863);
+            File dest = new File(root, "dl/app.apk"); dest.getParentFile().mkdirs();
+            final long[] last = {0};
+            String h = HttpFetch.download(base + "app.apk", dest, apk.length, new HttpFetch.Progress() { public void onProgress(long d, long t) { last[0] = d; } });
+            check("download ok + hash", h.equals(Hashing.sha256(apk)) && dest.length() == apk.length && last[0] == apk.length);
+            boolean sizeErr;
+            try { HttpFetch.download(base + "app.apk", new File(root, "dl/x.apk"), apk.length - 1, null); sizeErr = false; } catch (Exception e) { sizeErr = true; }
+            check("size mismatch refused, no file left", sizeErr && !new File(root, "dl/x.apk").exists() && !new File(root, "dl/x.apk.part").exists());
             boolean nf;
             try { HttpFetch.getBytes(base + "missing", 100); nf = false; } catch (Exception e) { nf = e.getMessage().contains("not found"); }
             check("404 reported", nf);
             boolean big;
-            try { HttpFetch.getBytes(base + "big", 1000); big = false; } catch (Exception e) { big = true; }
+            try { HttpFetch.getBytes(base + "app.apk", 1000); big = false; } catch (Exception e) { big = true; }
             check("manifest size limit", big);
             boolean plain;
             try { HttpFetch.getBytes("http://example.invalid/x", 100); plain = false; } catch (Exception e) { plain = e.getMessage().contains("https"); }

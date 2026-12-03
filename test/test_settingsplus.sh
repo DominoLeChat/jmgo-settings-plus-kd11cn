@@ -35,7 +35,13 @@ read -r n c < "$(dirname "$0")/VERSION"; printf 'apk vc=%s signer=%s\n' "$c" "${
 FAKE
 cat > "$D/bin/apksigner" <<'FAKE'
 #!/usr/bin/env bash
-echo "Signer #1 certificate SHA-256 digest: $(grep -o 'signer=[a-z]*' "${@: -1}" | cut -d= -f2)"
+s=$(grep -o 'signer=[a-z]*' "${@: -1}" | cut -d= -f2); [ -n "$s" ] || exit 1
+[ "${2:-}" = --print-certs ] && printf 'Signer #1 certificate SHA-256 digest: %s\n' "$(printf '%s' "$s" | sha256sum | cut -d' ' -f1)"; exit 0
+FAKE
+cat > "$D/bin/aapt" <<'FAKE'
+#!/usr/bin/env bash
+vc=$(grep -o 'vc=[0-9]*' "$3" | cut -d= -f2); vn=$(grep -o 'vn=[0-9a-z.-]*' "$3" | cut -d= -f2)
+echo "package: name='org.settingsplus.kd11cn' versionCode='$vc' versionName='$vn' platformBuildVersionName='9'"
 FAKE
 printf '#!/usr/bin/env bash\nwhile [ $# -gt 0 ]; do [ "$1" = -keystore ] && echo key > "$2"; shift; done\n' > "$D/bin/keytool"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$D/bin/zipalign"; printf '#!/usr/bin/env bash\nexit 0\n' > "$D/bin/javac"
@@ -44,7 +50,8 @@ printf '# comment\npm grant {pkg} android.permission.WRITE_SECURE_SETTINGS\nappo
 export PATH="$D/bin:$PATH" FAKE_STATE="$D/dev" SETTINGSPLUS_APPDIR="$D/app" SETTINGSPLUS_HOME="$D/home" SETTINGSPLUS_BACKUPS="$D/backups"
 reset(){ rm -rf "$D/dev/"* "$D/backups"; [ -n "${1:-}" ] && { echo "$1" > "$D/dev/vc"; printf 'apk vc=%s signer=%s\n' "$1" "${2:-mine}" > "$D/dev/installed.apk"; }; echo "1.0.0 ${VC:-4000}" > "$D/app/VERSION"; }
 fail=0; chk(){ if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; echo "$out" | tail -6; fail=1; fi; }
-S(){ "$ROOT/settingsplus.sh" 192.0.2.10 "$@" 2>&1; }
+S(){ "$ROOT/settingsplus.sh" 192.0.2.10 --build "$@" 2>&1; }
+R(){ "$ROOT/settingsplus.sh" 192.0.2.10 "$@" 2>&1; }
 installs(){ grep -c '^install' "$D/dev/adb.log"; }
 
 reset; out=$(S --check); chk "check is read-only" '[ $? -eq 0 ] && grep -q "CHECK ONLY" <<<"$out" && ! grep -qE "^(install|pull|uninstall|push)" "$D/dev/adb.log" && [ ! -d "$D/home" ]'
@@ -63,9 +70,26 @@ reset 4000; out=$(S --backup); chk "--backup" 'ls "$D"/backups/settings-4000-*.p
 reset 4000; printf 'meta.package=org.settingsplus.kd11cn\np.x/k=b:true\n' > "$D/r.properties"; out=$(S --restore "$D/r.properties")
 chk "--restore pushes and applies" 'grep -q "Done" <<<"$out" && cmp -s "$D/r.properties" "$D/dev/pushed" && grep -q "update.RESTORE" "$D/dev/adb.log"'
 reset 4000; echo "x=1" > "$D/bad.properties"; out=$(S --restore "$D/bad.properties"); chk "--restore refuses a foreign file" 'grep -q "not a Settings+ backup" <<<"$out" && [ ! -f "$D/dev/pushed" ]'
-reset; git init -q "$D/clone" && cp "$ROOT/settingsplus.sh" "$D/clone/" && out=$(SETTINGSPLUS_APPDIR="$D/app" "$D/clone/settingsplus.sh" 192.0.2.10 --update 2>&1)
+reset; git init -q "$D/clone" && cp "$ROOT/settingsplus.sh" "$D/clone/" && out=$(SETTINGSPLUS_APPDIR="$D/app" "$D/clone/settingsplus.sh" 192.0.2.10 --update --build 2>&1)
 chk "--update without a remote fails cleanly before touching the device" 'grep -q "cannot reach the repository" <<<"$out" && [ ! -f "$D/dev/adb.log" ]'
+# ---- release mode (default): channel files made by the real release script, served from a local folder
+mkrel(){ # vc vn channel signer
+  mkdir -p "$D/rel"; printf 'apk vc=%s vn=%s signer=%s\n' "$1" "$2" "${4:-proj}" > "$D/rel/SettingsPlus-$2.apk"
+  "$ROOT/scripts/make_channel_file.sh" "$D/rel/SettingsPlus-$2.apk" "v$2" "$3" --out "$D/rel" >/dev/null; }
+export SETTINGSPLUS_FROM="$D/rel"
+rm -rf "$D/rel"; mkrel 4001 1.0.1 stable; mkrel 4002 1.0.2-alpha.1 alpha
+reset; out=$(R); chk "release: fresh install of the stable channel, no build" '[ $? -eq 0 ] && grep -q "Done: Settings+ 1.0.1" <<<"$out" && [ ! -f "$D/dev/build.args" ] && [ "$(cat "$D/dev/vc")" = 4001 ] && grep -q "System > Updates" <<<"$out"'
+reset; out=$(R --alpha); chk "release: --alpha installs the alpha channel" 'grep -q "Done: Settings+ 1.0.2-alpha.1" <<<"$out" && [ "$(cat "$D/dev/vc")" = 4002 ]'
+reset 4001 proj; out=$(R); chk "release: already up to date, nothing installed" 'grep -q "Already up to date" <<<"$out" && [ "$(installs)" = 0 ]'
+reset 4000 proj; out=$(R); chk "release: update in place with backup first" 'grep -q "Done:" <<<"$out" && ls "$D"/backups/settings-4000-*.properties >/dev/null 2>&1 && ! grep -q "^uninstall" "$D/dev/adb.log"'
+reset 4000 mine; out=$(echo no | R); chk "release over a personal build: asks before uninstalling" 'grep -q "ANOTHER key" <<<"$out" && grep -q "stopped" <<<"$out" && [ "$(installs)" = 0 ]'
+reset; sed -i 's/^sha256=.*/sha256='"$(printf '0%.0s' $(seq 64))"'/' "$D/rel/stable.properties"; out=$(R); chk "release: bad SHA-256 refused" 'grep -q "SHA-256 mismatch" <<<"$out" && [ "$(installs)" = 0 ]'
+rm -rf "$D/rel"; mkrel 4001 1.0.1 stable; sed -i 's/^tag=.*/tag=v1\/..\/x/' "$D/rel/stable.properties"; reset; out=$(R); chk "release: hostile tag refused" 'grep -q "invalid or missing .tag" <<<"$out" && [ "$(installs)" = 0 ]'
+rm -rf "$D/rel"; mkrel 4001 1.0.1 stable proj; printf 'apk vc=4001 vn=1.0.1 signer=evil\n' > "$D/rel/SettingsPlus-1.0.1.apk"; sed -i "s/^size=.*/size=$(wc -c < "$D/rel/SettingsPlus-1.0.1.apk")/; s/^sha256=.*/sha256=$(sha256sum "$D/rel/SettingsPlus-1.0.1.apk" | cut -d' ' -f1)/" "$D/rel/stable.properties"
+reset; out=$(R); chk "release: APK signed with another key refused" 'grep -q "not signed with the project key" <<<"$out" && [ "$(installs)" = 0 ]'
+out=$("$ROOT/scripts/make_channel_file.sh" "$D/rel/SettingsPlus-1.0.1.apk" v9.9.9 stable --out "$D/x" 2>&1); chk "channel script refuses a tag that differs from the APK version" 'grep -q "does not match" <<<"$out"'
+unset SETTINGSPLUS_FROM
 G="git -c user.name=t -c user.email=t@t.invalid"; mkdir -p "$D/up" && ( cd "$D/up" && git init -q && cp "$ROOT/settingsplus.sh" . && $G add . && $G commit -qm r1 && $G tag v1.0.0 && echo "# newer" >> settingsplus.sh && $G commit -qam r2 && $G tag v1.0.1 && echo "# untagged" >> settingsplus.sh && $G commit -qam r3 && git checkout -q v1.0.0 )
 git clone -q "$D/up" "$D/clone2" 2>/dev/null; ( cd "$D/clone2" && git -c advice.detachedHead=false checkout -q v1.0.0 )
-reset 3999; out=$("$D/clone2/settingsplus.sh" 192.0.2.10 --update 2>&1); chk "--update checks out the newest release tag, then installs" '[ $? -eq 0 ] && grep -q "source: release v1.0.1" <<<"$out" && grep -q "Done:" <<<"$out" && [ "$(git -C "$D/clone2" describe --tags)" = v1.0.1 ]'
+reset 3999; out=$("$D/clone2/settingsplus.sh" 192.0.2.10 --update --build 2>&1); chk "--update checks out the newest release tag, then installs" '[ $? -eq 0 ] && grep -q "folder: release v1.0.1" <<<"$out" && grep -q "Done:" <<<"$out" && [ "$(git -C "$D/clone2" describe --tags)" = v1.0.1 ]'
 [ $fail = 0 ] && echo "ALL PASS"; exit $fail

@@ -2,46 +2,64 @@
 
 Self-contained Java module (package `com.jmgo.setting.update`, Java 8, API 21+, no library) used by the Settings+ app.
 
-* **Update check.** Every user builds and signs Settings+ on their own computer with `settingsplus.sh`, so a release carries no APK. The app only checks whether a newer release exists, and tells the user to run `./settingsplus.sh <projector IP> --update`. The optional daily check is **off by default** and never installs anything.
-* **Settings backup / restore.** Every `SharedPreferences` file of the app is saved as a readable `.properties` file: on demand in the app, or from the computer through adb (`settingsplus.sh --backup`, and automatically before every update). Passwords, tokens and keys are **never** written.
+* **In-app updates from GitHub Releases, two channels.** *Stable* (default) or *Alpha*. The user goes from *Check for updates* to *Download and back up*, then to *Install update*. Android shows its own confirmation, and nothing installs silently. The optional daily check is **off by default** and only reports that an update exists.
+* **Settings backup / restore.** Every `SharedPreferences` file of the app is saved as a readable `.properties` file. This happens automatically before each update, on demand in the app, or from a computer through adb (`settingsplus.sh --backup`). Passwords, tokens and keys are **never** written.
+
+Official releases are built and signed by the release workflow (`.github/workflows/release.yml`) with the project key. A personal build (`settingsplus.sh --build`) has another key, and Android refuses to update it from a release. The app detects this and explains it instead of failing.
 
 ## Files
 
 | File | Android API? | Role |
 |---|---|---|
-| `UpdateConfig` | no | repository (`REPO`, empty = online check disabled), limits, interval |
-| `UpdateInfo` | no | parses and validates `update.properties` |
+| `UpdateConfig` | no | repository (`REPO`, empty in the source, filled in by the release workflow), channels, limits |
+| `UpdateInfo` | no | parses and validates a channel file |
 | `Versions`, `Hashing` | no | versionCode / firmware comparison, SHA-256 |
-| `HttpFetch` | no | HTTPS-only GET with a size limit |
+| `HttpFetch` | no | HTTPS-only GET and download with a size limit, `.part` file, progress |
 | `BackupCodec` | no | backup file format; secret filter |
 | `PrefsBackup` | yes | reads and writes all prefs files, keeps 5 backups, external copy for adb |
-| `UpdateManager` | yes | the check, one background thread, callbacks on the main thread |
+| `ApkInstaller` | yes | checks size, SHA-256, package, versionCode and signer; PackageInstaller session |
+| `InstallStatusReceiver` | yes | shows Android's confirmation and reports the result |
+| `UpdateManager` | yes | channel, check / download / install, one background thread |
 | `UpdateCommandReceiver` | yes | adb-only backup/restore (protected by `android.permission.DUMP`) |
-| `UpdateActivity` | yes | "Updates & backup" screen, remote-control friendly |
+| `UpdateActivity` | yes | "Updates & backup" screen: channel choice, buttons, remote-control friendly |
 
 ## Wiring
 
-`app/build.sh` compiles `modules/update/src/java` when the folder exists and inserts
-`manifest-permissions.xml` and `manifest-components.xml` at the `UPDATE_MODULE_PERMISSIONS` / `UPDATE_MODULE_COMPONENTS`
-placeholders of the app manifest (`--no-update-module` turns it off). The only permission is `INTERNET`.
-The app's *System ▸ Updates & backup* row starts `com.jmgo.setting.update.UpdateActivity`.
-Set `UpdateConfig.REPO = "owner/name"` once the repository is public; while it is empty the screen says the online check is not configured and nothing touches the network.
+`app/build.sh` compiles `modules/update/src/java` when the folder exists and inserts `manifest-permissions.xml`
+(`INTERNET`, `REQUEST_INSTALL_PACKAGES`) and `manifest-components.xml` at the app manifest's placeholders.
+`REQUEST_INSTALL_PACKAGES` only lets the app *open* Android's installer. Android also asks the user once to allow "Install unknown apps" for Settings+.
 
-## Release manifest (`update.properties`)
+## Channel files
 
-Attach it to each GitHub release (the app reads `https://github.com/<REPO>/releases/latest/download/update.properties`, a stable GitHub redirect: no API key, no rate limit):
+The fixed pre-release `channels` holds `stable.properties` and `alpha.properties`. The app reads
+`https://github.com/<REPO>/releases/download/channels/<channel>.properties`. The release workflow writes the files with `scripts/make_channel_file.sh`:
 
 ```properties
 format=1
+channel=alpha
 package=org.settingsplus.kd11cn
-versionCode=4001
-versionName=1.0.1
+versionCode=4002
+versionName=1.0.2-alpha.1
+tag=v1.0.2-alpha.1
+apk=SettingsPlus-1.0.2-alpha.1.apk
+size=12345678
+sha256=<SHA-256 of the APK>
+signerSha256=<SHA-256 of the signing certificate>
 minFirmware=1.1.52.6
 model=KD11CN
-notes=https://github.com/<REPO>/releases/tag/v1.0.1
+notes=https://github.com/<REPO>/releases/tag/v1.0.2-alpha.1
 ```
 
-Every field is validated with a strict pattern; one bad field rejects the manifest. The check reports "available" only for a strictly higher versionCode, a listed model and a firmware at least `minFirmware`.
+The APK URL is always built as `https://github.com/<REPO>/releases/download/<tag>/<apk>`, so a channel file cannot point anywhere else. Before installing, the app checks:
+
+* every field against a strict pattern;
+* a versionCode strictly higher than the installed one;
+* the model and firmware;
+* the exact size and the SHA-256;
+* the package name and versionCode inside the APK;
+* the signer, which must equal the installed app's.
+
+A stable release also updates the alpha channel, so alpha users never stay behind stable.
 
 ## Backup format
 
@@ -53,11 +71,11 @@ meta.created=2026-12-03T08:00:00Z
 p.<prefs file>/<key>=<type>:<value>      # b boolean · i int · l long · f float (raw bits) · s string · S string set
 ```
 
-Restoring **merges** (keys absent from the backup are left alone), refuses another package, first makes a `pre-restore` backup, and the app must be restarted afterwards. Keys matching `password|passwd|pw_enc|secret|token|credential|private_key|api_key`, WebView and keystore files, and the updater's own state are skipped in both directions. The adb restore only reads a fixed file name in the app's own external folder; no path comes from the caller.
+Restoring **merges**: keys absent from the backup are left alone. It refuses another package, first makes a `pre-restore` backup, and the app must be restarted afterwards. Some data is skipped in both directions: keys matching `password|passwd|pw_enc|secret|token|credential|private_key|api_key`, WebView and keystore files, and the updater's own state, which includes the chosen channel.
 
 ## Tests
 
-* `modules/update/test/run_update_test.sh`: 28 JVM checks (manifest validation and hostile input, versions, backup round trip for every type, secret filter, HTTPS-only fetch with a size limit against a local server). `ANDROID_JAR=<android.jar>` also type-checks the Android classes.
-* `test/test_settingsplus.sh`: the install/update script with a fake adb, build and signer (17 checks).
+* `modules/update/test/run_update_test.sh`: 33 JVM checks covering channel file validation and hostile input (path in the tag or the APK name, unknown channel…), versions, a backup round trip for every type, the secret filter, and HTTPS-only download with size and hash checks against a local server. `ANDROID_JAR=<android.jar>` also type-checks the Android classes.
+* `test/test_settingsplus.sh`: the installer, with a fake adb, build and signer, and channel files made by the real `make_channel_file.sh`.
 
-**To test on the projector:** the `am broadcast` result text on its Android version, D-pad focus on `UpdateActivity`, and a real backup → reinstall → restore cycle.
+**Still to test on the projector:** a PackageInstaller self-update on its Android build, the "Install unknown apps" prompt, the `am broadcast` output, and D-pad focus on `UpdateActivity`.

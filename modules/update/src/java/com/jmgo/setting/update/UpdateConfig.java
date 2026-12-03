@@ -3,22 +3,26 @@ package com.jmgo.setting.update;
 /**
  * Where updates come from. One place to change.
  *
- * The updater reads {@code <RELEASES_BASE>/update.properties} from the newest GitHub release
- * (GitHub serves {@code /releases/latest/download/<asset>} as a stable redirect, no API key,
- * no rate limit). While {@link #REPO} is empty the updater reports "not configured" and never
- * touches the network.
+ * Two channels, each described by a small file attached to the fixed GitHub release {@code channels}:
+ * {@code <repo>/releases/download/channels/stable.properties} and {@code .../alpha.properties}.
+ * The release workflow rewrites them; each points to the APK of a versioned release of the same repository.
+ * While {@link #REPO} is empty the updater reports "not configured" and never touches the network.
  */
 public final class UpdateConfig {
     private UpdateConfig() {}
 
-    /** "owner/name" of the public GitHub repository that publishes releases. Set at release time. */
+    /**
+     * "owner/name" of the public GitHub repository that publishes releases. Left empty in the source:
+     * the release workflow fills it in from the repository it runs in, so forks update from themselves.
+     */
     public static final String REPO = "";
 
-    /** Manifest asset attached to every release. */
-    public static final String MANIFEST = "update.properties";
+    public static final String STABLE = "stable", ALPHA = "alpha";
+    public static final String CHANNELS_TAG = "channels";
 
     /** Hard limits so a broken or hostile server cannot fill the disk. */
     public static final long MAX_MANIFEST_BYTES = 16 * 1024;
+    public static final long MAX_APK_BYTES = 200L * 1024 * 1024;
     public static final int CONNECT_TIMEOUT_MS = 15000;
     public static final int READ_TIMEOUT_MS = 30000;
 
@@ -30,5 +34,11 @@ public final class UpdateConfig {
 
     public static boolean configured() { return REPO.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"); }
 
-    public static String releasesBase() { return "https://github.com/" + REPO + "/releases/latest/download/"; }
+    /** {@code https://github.com/<REPO>/releases/download/} */
+    public static String downloadBase() { return "https://github.com/" + REPO + "/releases/download/"; }
+
+    public static String channelUrl(String channel) {
+        if (!STABLE.equals(channel) && !ALPHA.equals(channel)) throw new IllegalArgumentException("unknown channel");
+        return downloadBase() + CHANNELS_TAG + "/" + channel + ".properties";
+    }
 }
