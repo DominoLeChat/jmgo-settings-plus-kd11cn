@@ -68,7 +68,7 @@ public final class FineVolume {
         if (!apply(s, am, next)) return false;
         level = next;
         prefs(s).edit().putInt(KEY_LEVEL, level).apply();
-        VolumeOsd.show(s, level, MAX);
+        Osd.show(s, "Volume  " + level, level, MAX);
         return true;
     }
 
