@@ -12,7 +12,8 @@ die(){ echo "ERROR: $*" >&2; exit 1; }
 NAME=$(basename "$APK"); [[ "$NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]{0,120}\.apk$ ]] || die "bad APK file name '$NAME'"
 apksigner verify "$APK" >/dev/null || die "APK signature does not verify"
 if command -v aapt >/dev/null; then B=$(aapt dump badging "$APK" | head -1); else B=$(aapt2 dump badging "$APK" | head -1); fi
-PKG=$(sed -nE "s/.*name='([^']+)'.*/\1/p" <<<"$B"); VC=$(sed -nE "s/.*versionCode='([0-9]+)'.*/\1/p" <<<"$B"); VN=$(sed -nE "s/.*versionName='([^']+)'.*/\1/p" <<<"$B")
+PKG=$(sed -nE "s/^package: name='([^']+)'.*/\1/p" <<<"$B"); VC=$(sed -nE "s/.* versionCode='([0-9]+)'.*/\1/p" <<<"$B"); VN=$(sed -nE "s/.* versionName='([^']+)'.*/\1/p" <<<"$B")
+[[ "$PKG" =~ ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$ ]] || die "package '$PKG' read from the APK is not a valid package name"
 [[ "$VN" =~ ^[A-Za-z0-9._+-]{1,40}$ ]] || die "versionName '$VN' is not accepted by the updater"
 [ "v$VN" = "$TAG" ] || die "tag $TAG does not match the APK's versionName $VN (expected v$VN)"
 SIGNER=$(apksigner verify --print-certs "$APK" | grep -m1 "SHA-256 digest" | awk '{print $NF}')
