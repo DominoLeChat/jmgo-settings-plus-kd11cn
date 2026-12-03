@@ -19,9 +19,13 @@ while [ $# -gt 0 ]; do case "$1" in
 GOT=$(sha256sum "$STOCK" | cut -d' ' -f1)
 [ "$GOT" = "$STOCK_SHA256" ] || { echo "The original settings app is not the supported version (SHA-256 $GOT, expected $STOCK_SHA256). Supported: stock 8.1.1158, firmware 1.1.52.6." >&2; exit 1; }
 [ -f "$R/tools/apktool_3.0.3.jar" ] || { echo "run ./setup.sh first" >&2; exit 1; }
-case "$OUT" in /*) ;; *) OUT="$PWD/$OUT";; esac
+abs(){ case "$1" in /*) printf %s "$1";; *) printf %s "$PWD/$1";; esac; }
+OUT="$(abs "$OUT")"; IN="$(abs "$IN")"; STOCK="$(abs "$STOCK")"; [ -z "$KS" ] || KS="$(abs "$KS")"
 mkdir -p "$OUT/tmp"; AT="java -Dfile.encoding=UTF-8 -Djava.io.tmpdir=$OUT/tmp -jar $R/tools/apktool_3.0.3.jar"; L2="$OUT/layer2_tree"; rm -rf "$L2"
-echo "[1/5] decode the original settings app"; $AT d -f --frame-path "$IN/frameworks" -o "$L2" "$STOCK" >"$OUT/decode.log" 2>&1; rm -rf "$L2/build" "$L2/original"
+echo "[1/5] decode the original settings app"
+# apktool records the file name in apktool.yml, which the delta expects: decode a copy under the original name
+mkdir -p "$OUT/stock"; cp "$STOCK" "$OUT/stock/JmGOSetting_OS8.0.apk"
+$AT d -f --frame-path "$IN/frameworks" -o "$L2" "$OUT/stock/JmGOSetting_OS8.0.apk" >"$OUT/decode.log" 2>&1; rm -rf "$L2/build" "$L2/original"
 echo "[2/5] apply the delta: delete $(wc -l < "$IN/layer2/delete.txt") files, patch, copy added files"
 while read -r f; do [ -n "$f" ] && rm -f "$L2/$f"; done < "$IN/layer2/delete.txt"
 ( cd "$L2" && GIT_CEILING_DIRECTORIES="$OUT" git apply --unidiff-zero -p1 "$IN/layer2/modify.patch" )
