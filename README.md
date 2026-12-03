@@ -1,143 +1,113 @@
-# JMGO Settings+ (KD11CN) — patches, MQTT / Home Assistant module and build scripts
+# Settings+ for JMGO KD11CN
 
-> **Not affiliated with, endorsed by, or supported by JMGO.** This project modifies a *system settings application* of a projector. You do this **at your own risk**; there is **no warranty** of any kind (see `LICENSE`, sections 7 and 8). A faulty build can make menus unusable and may require a recovery procedure to fix. Read [Limits](#limits) and [Rollback](#rollback) first.
+**An English settings app for the Chinese-market JMGO N5S Ultra Max projector (model code KD11CN), with the firmware features the stock menu hides.**
 
-**Licence status, stated plainly:** the code in *this* repository (the MQTT client and UI, the added classes, the patches, the scripts, the docs) is under Apache-2.0. The result of running the build is a **derivative of proprietary software** (JMGO's Settings app, via a third-party modification). That derivative is **not** "100 % open source" and **must not be redistributed**. This repository therefore ships **no APK and no vendor/third-party code**; you build the APK yourself from a base APK you already have. See `NOTICE` and `THIRD_PARTY.md`.
+The projector ships with a settings app in Chinese only. Settings+ installs next to it (the original app is not removed) and gives you the same menus in English, plus a few extras: a one-key Gaming mode, Frame Packing for Blu-ray 3D, dynamic iris control, automatic recovery of AI Dynamic Black Level, and Home Assistant integration over MQTT.
 
-Français : [README.fr.md](README.fr.md)
+> **Not affiliated with JMGO.** Settings+ changes settings of your projector through the same system services as the original app. It writes no fan, thermal, laser or protection value and does not touch the firmware. You use it at your own risk, without warranty (see [LICENSE](LICENSE)).
 
----
-
-**Quick start:** see [docs/QUICKSTART.md](docs/QUICKSTART.md) (`./setup.sh`, then `./install.sh <IP> --mod <APK>`; local web page and Docker included).
-
-## 1. What this project is
-
-A set of changes for the JMGO KD11CN settings app, shipped as *source patches*, not as binaries:
-
-* an **English-only UI** (all other language packs blanked, English forced);
-* **Gaming mode** (one key: VRR + high refresh rate + ALLM + low-latency, in the firmware's accepted order);
-* **AI Dynamic Black Level 2.0 "AutoRestore"** (turns AI DBL back on after the firmware switched it off because of VRR / high refresh rate / low latency);
-* an **MQTT 3.1.1 client with Home Assistant discovery** (menu *System ▸ MQTT*);
-* **Frame Packing (Blu-ray 3D)** entry restored in *Video ▸ 3D*;
-* a few removals (Russian keyboard, donation tab, OTA guard, GitHub updater, `REQUEST_INSTALL`, "Protection" menu) and small fixes (weather, Region Guard).
-
-The package name stays `com.jmgo.setting.clone` (it is the same package as the base app, so your build **replaces** it).
-
-## 2. Hardware and firmware
+## Project status
 
 | | |
 |---|---|
-| Projector | JMGO KD11CN |
-| Firmware targeted | **1.1.52.6** (a firmware gate in the code checks model `KD11CN` and a firmware ≥ 1.1.52.6 for the newer features) |
-| Earlier firmware | 1.1.31.25 (earlier variants A–I1 were validated on it; this repo's L-series is built for 1.1.52.6) |
-| Android side | minSdk 21, targetSdk 28 (inherited from the base) |
+| Patch-based build (L11, versionCode 3862) | works on the maintainer's projector; you build it yourself from a base APK you already own, see [docs/PATCH-BUILD.md](docs/PATCH-BUILD.md) |
+| Open-source app | **in progress**: a rewrite without proprietary code, so that a ready-made APK can be published here |
+| Ready-to-install APK in [Releases](../../releases) | not yet; the update system below is ready for it |
 
-Other JMGO models or firmwares: **untested, not supported**. Several hardware writes are guarded by a model/firmware check; do not remove that protection.
+Until the first release, the "Install" steps below describe how things will work. Everything else on this page applies to both.
 
-## 3. Functions added
+## What it does
 
-| Function | Where | Notes |
+| Feature | Where | What you get |
 |---|---|---|
-| English UI | everywhere | `values-en` merged into the default resources; other locales blanked |
-| Gaming mode (toggle) | Key-mapping lists ("Gaming mode ON/OFF"), MQTT switch | ON = VRR 1, high refresh 1, ALLM 1, low-latency level 2. OFF order = VRR → HFR → ALLM → low-latency 0 (the firmware refuses HFR off while VRR is on), with up to 3 verified retries. Never writes thermal/fan values |
-| AI DBL AutoRestore | Background (App start) | Polls every 1.5 s (read-only), remembers *your* choice, re-enables AI DBL ≈ 3 s after **all** blocking conditions are gone. Never re-enables if you switched it off by hand or turned the iris off; gives up if Contrast Auto was enabled or brightness changed meanwhile. Log tag `AutoRestore` |
-| AI DBL "paused" icon | Video page | shows ON (greyed) while a blocking condition holds |
-| MQTT / Home Assistant | *System ▸ MQTT* | see §7 |
-| Frame Packing (Blu-ray 3D) | *Video ▸ 3D* | entry no longer hidden by `jmgo.option.3dpage` or locked without signal; sends the "AUTO" 3D value; the OEM service decides if it is accepted (a toast tells you if it is refused) |
-| Extreme Speed MEMC (DLP 0x3b3) | Video page | availability logic re-implemented after the vendor's behaviour |
-| Region Guard | launcher activity | hardened version (kept as is, not modified by this project's later work) |
-| Weather | home | Open-Meteo, France-oriented (see `patches/60-weather`), Latin city keyboard |
+| English interface | everywhere | every menu and message in English |
+| Gaming mode | key-mapping list, MQTT | one action turns on VRR, high refresh rate, ALLM and low-latency mode, in the order the firmware accepts, and turns them off again cleanly |
+| AI Dynamic Black Level "AutoRestore" | background | the firmware switches AI DBL off when VRR, high refresh rate or low latency is used and never turns it back on; Settings+ turns it back on once those modes are off, unless you switched it off yourself |
+| Frame Packing (Blu-ray 3D) | Video ▸ 3D | the 3D format hidden by the stock menu |
+| Dynamic iris | Video | the iris/aperture options the firmware supports (in the maintainer's build today; being rewritten for the open-source app) |
+| Extreme Speed MEMC | Video | the extra motion-smoothing level |
+| MQTT / Home Assistant | System ▸ MQTT | about 55 sensors and controls (power, input, picture mode, temperatures, fan speed read-only…) discovered automatically by Home Assistant |
+| Weather | home screen | Open-Meteo forecast with a Latin keyboard for city names |
+| Updates & backup | System ▸ Updates & backup | checks GitHub for a new version, backs up your settings, then installs after you confirm (open-source app) |
 
-Default state of optional features: **OFF** (MQTT disabled, "Allow hardware controls" OFF, "Publish sensitive data" OFF). *Allow control from MQTT* is ON by default but has no effect until MQTT itself is enabled.
+Optional features are **off** until you turn them on (MQTT, hardware control from MQTT, automatic update check).
 
-## 4. Deliberately excluded
+## Requirements
 
-* **Thermal / fan / laser / protection thresholds:** the project writes **no** fan, thermal, laser or protection value. MQTT exposes temperatures, fan and laser readings **read-only**. No change to firmware, thresholds or the iris *motor* logic.
-* **Dynamic iris menu:** the experimental dynamic-iris pages used in the maintainer's own builds are ported from vendor code. They are **not in this repository** (they are in a private overlay). Without the overlay you get a build **without** that feature set, which is also **not verified** (see §10).
-* Updater / OTA: the GitHub updater is neutralised and the OTA guard removed.
-* Anything that would need the vendor APK's decoded code to be published.
+* JMGO N5S Ultra Max, Chinese version, model **KD11CN**, firmware **1.1.52.6** (Settings+ checks both and refuses other models).
+* For the computer method: a PC or Mac with [adb](https://developer.android.com/tools/releases/platform-tools) and the projector on the same network.
 
-## 5. Installation, step by step
+Other JMGO models and firmware versions are not supported.
 
-1. **Get the base APK yourself.** You need `JMGO_SettingsPlus_EN.apk` (version "1.19-hotfix-en9", versionCode 3851) with SHA-256 `b1140a1b4cbf7961da6673a89a8f3ce59994006da9ffb206ee9582566aa499d7`. It is third-party software; this repo cannot provide it. `apply.sh` refuses any other file.
-2. `./setup.sh` — installs JDK 17, zipalign, apksigner, aapt, downloads apktool 3.0.3, r8 8.0.40 and android.jar 34 (each SHA-256 verified; < 5 min).
-3. `./apply.sh --base /path/JMGO_SettingsPlus_EN.apk [--frameworks DIR] [--overlay DIR]`
-   * `--frameworks`: directory with the device framework as apktool's `1.apk` (optional; use if decoding fails on missing framework resources).
-   * Output: `out/JMGO_SettingsPlus_<versionCode>.apk`, signed with **your own key** generated into `keys/` on first run (random password in `keys/password.txt`). **Back it up**: with another key you must uninstall first and lose app data.
-4. Install: `adb install -r out/JMGO_SettingsPlus_3862.apk`. If a build signed with a different key is already installed, uninstall it first (settings are lost).
-5. Grant the permissions the base app asks for (secure settings, overlay, accessibility, notification listener as prompted). The module itself adds **no new permission**.
-6. Open the app and test: Video ▸ 3D, the key-mapping list, *System ▸ MQTT*.
+## Install (about 5 minutes)
 
-## 6. Rollback
+**With a computer (recommended, also backs up your settings on later updates)**
 
-* **Quick:** disable *Enable MQTT*; every other feature is passive until used.
-* **Previous build:** reinstall the previous APK **built with the same key** (`adb install -r`); no uninstall needed.
-* **Clean:** `adb uninstall com.jmgo.setting.clone` (loses all settings; MQTT credentials are in the app's private storage and the Android Keystore).
-* Home Assistant keeps retained discovery messages: delete the device in HA or clear retained topics (`mosquitto_pub -t 'homeassistant/+/jmgo_<id>/+/config' -r -n` per topic).
-* If the menus become unusable and adb is unreachable: use JMGO's own recovery/reflash procedure (not tested or documented by this project).
+1. On the projector, turn on network debugging (ADB over network) in the developer options, and note its IP address.
+2. On the computer:
+   ```sh
+   git clone https://github.com/<owner>/<repo>.git settingsplus && cd settingsplus
+   ./update.sh 192.168.x.y --check     # read-only: shows what would be installed
+   ./update.sh 192.168.x.y             # downloads, verifies, asks, installs
+   ```
+   Accept the "Allow USB debugging?" prompt on the projector the first time.
 
-## 7. MQTT and Home Assistant
+**Without a computer**
 
-**Menu:** *System ▸ MQTT* (last entry). Main page: Enable MQTT (OFF), Broker host, Port (1883), Username, Password (stored AES-GCM with a key in the Android Keystore), Test connection, Status, *Advanced*. Advanced: Client ID, Topic prefix, HA discovery prefix (`homeassistant`), Publish interval (30 s – 10 min, default 60 s), data-group switches, Allow control from MQTT, Allow hardware controls, Publish sensitive data, module counters.
+1. Download `JMGO-SettingsPlus-<version>.apk` from [Releases](../../releases) onto a USB stick.
+2. Open it with the projector's file manager and accept the installation.
 
-**Client:** a small MQTT 3.1.1 client (QoS 0, retain, last-will, keep-alive 90 s), single NIO thread `MqttPub`, reconnect back-off 5→10→30→60→300 s with jitter. **Plain TCP only, no TLS** — use it on a trusted LAN or a broker bridge. The topic prefix / client id default to a random persistent 6-hex id (never the serial number).
+Then open **Settings+** from the app list and grant the permissions it asks for.
 
-**Topics:** availability `<prefix>/status` (LWT `offline`, retained) · state `<prefix>/<key>/state` · command `<prefix>/<key>/set` · reply `<prefix>/<key>/result` (`ok`, `busy`, `blocked…`, `invalid`, `out of range`, `denied`, `rate limited`). Discovery: `homeassistant/<type>/jmgo_<id>/<key>/config` (retained), one device "JMGO Projector".
+## Updating
 
-**Entities (≈ 55):**
+Updates are semi-automatic: Settings+ never installs anything without you.
 
-| Group | Examples |
+* **On the projector:** *System ▸ Updates & backup ▸ Check for updates*, then *Download and back up*, then *Install update*. Android asks you to confirm. If you tick *Check automatically once a day*, Settings+ only tells you when a new version exists.
+* **From a computer:** run `./update.sh <projector IP>` again. It saves a copy of your settings in `backups/` on the computer before installing.
+
+Every download is checked before installation: version number, model and firmware, exact size, SHA-256 checksum and signing key. Android keeps your settings when it updates an app in place.
+
+## Backing up and restoring settings
+
+Settings+ keeps the last 5 backups on the projector and makes one before each update. You can also:
+
+* back up or restore from *System ▸ Updates & backup*;
+* save a backup on your computer: `./update.sh <IP> --backup-only`;
+* put a backup back after a reinstall: `./update.sh <IP> --restore backups/settings-….properties`.
+
+Backups are plain text files. Passwords are never included: after a restore on a fresh install, type your MQTT password again.
+
+## Going back or removing it
+
+* **Previous version:** Android does not install an older version over a newer one. Save your settings (`./update.sh <IP> --backup-only`), uninstall, install the older APK from Releases, then restore (`--restore`).
+* **Remove:** `adb uninstall com.jmgo.setting.clone`, or uninstall from the projector's app settings. The original JMGO settings app was never touched and keeps working.
+
+## Troubleshooting
+
+| Problem | What to do |
 |---|---|
-| State | power, input source/signal/fps, VRR, ALLM, high refresh, low latency, AI DBL, iris, Contrast Auto, picture mode, MEMC, HDR detected/mapping, CCT, Gaming mode, foreground app |
-| Thermal (read-only) | system/DMD/lens/laser temperatures, CPU usage/frequency/throttled, fan duty/rpm/mode, laser current, memory, storage, last boot |
-| Picture/audio | brightness, contrast (read-only), volume (number), mute, source (select) |
-| Automation | AutoRestore memory/pending, Region Guard |
-| Network/versions | Wi-Fi RSSI, SSID, BSSID, IP, firmware, DLP version/model, app version |
-| Diagnostics | module CPU time, published messages, reconnections, traffic |
+| `update.sh` cannot connect | check the IP, that network debugging is on, and accept the prompt on the projector |
+| "signed with another key" | you have a build from another source; back up, uninstall, install, restore (commands above) |
+| An option has no effect | some options depend on the input signal (3D, VRR); the firmware may refuse them and Settings+ shows a message |
+| Something broke after an update | go back to the previous version (see above) and [open an issue](../../issues) with the output of `adb logcat -d -s SettingsPlusUpdate AutoRestore GamingMode` |
 
-Commands (switch/select/number) are created **only** if *Allow control* is on; otherwise they appear as read-only sensors. Hardware controls need *Allow hardware controls*. Exclusions mirror the UI: AI DBL ON is refused while VRR / high refresh / office overlap is active; Contrast Auto and the iris are mutually exclusive. *Publish sensitive data* (SSID, BSSID, IP, foreground app) is OFF by default.
+## For developers
 
-**Home Assistant:** enable the MQTT integration, point it to the same broker, and the device appears via discovery. Retained discovery can be removed from HA.
+* Building and checks: [docs/PATCH-BUILD.md](docs/PATCH-BUILD.md), [docs/BUILD.md](docs/BUILD.md), [CLAUDE.md](CLAUDE.md).
+* Update and backup module: [modules/update/README.md](modules/update/README.md). Publishing a release: [docs/RELEASING.md](docs/RELEASING.md).
+* Version history: [CHANGELOG.md](CHANGELOG.md).
 
-**Measuring the module's cost** (on the device, via adb): `adb shell top -H -b -n 1 | grep -i MqttPub` (named thread) · `adb shell dumpsys cpuinfo | grep jmgo.setting.clone` · `adb shell dumpsys meminfo com.jmgo.setting.clone` · `adb shell dumpsys alarm | grep -i jmgo` (no alarm expected). The module also publishes its own counters (CPU ms, messages, reconnects, bytes).
+## Credits and sources
 
-## 8. Troubleshooting
+* Based on the community "Settings+" modification of JMGO's settings app (credited in the app: Avlaak and rrrr44, testing by Yurilla).
+* Weather data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+* Home Assistant integration follows the [MQTT discovery](https://www.home-assistant.io/integrations/mqtt/#mqtt-discovery) format.
+* Build tools: [Apktool](https://apktool.org/), Android SDK build tools, OpenJDK.
+* JMGO is a trademark of its owner, used only to name the compatible projector. Details: [NOTICE](NOTICE), [THIRD_PARTY.md](THIRD_PARTY.md).
 
-| Symptom | Check |
-|---|---|
-| `apply.sh`: "SHA-256 mismatch" | wrong base APK; you need exactly the file above |
-| apktool cannot decode | pass `--frameworks` with the device's framework as `1.apk` |
-| `aapt2 … Permission denied` | your temp dir is mounted `noexec`; run from a normal directory (`--out` under your home) |
-| Install fails (signature) | an APK signed with another key is installed → uninstall first |
-| MQTT "Test connection" fails | host/port/credentials; TLS is not supported; broker must allow your user |
-| No entities in HA | same broker, discovery prefix `homeassistant`, retained messages allowed |
-| Gaming mode toast "(partial)" | read `adb logcat -d -s GamingMode` (what the firmware refused) |
-| AI DBL not coming back | `adb logcat -d -s AutoRestore` (reason it dropped the restore) |
-| Menu freezes / crash | `adb logcat -b crash -d`; roll back |
+## License
 
-## 9. FAQ
+Apache License 2.0 for the code in this repository ([LICENSE](LICENSE)). The stock JMGO software and firmware are not part of it.
 
-* **Why no APK?** Because it would redistribute proprietary code. Build it yourself.
-* **Why a base from a third party?** The work builds on the community hotfix of the vendor app; the exact file is pinned by SHA-256.
-* **Will it brick my projector?** It is an app-level change that can be reinstalled; it writes no thermal/fan/laser values. Still: no warranty.
-* **Can I use TLS for MQTT?** Not yet.
-* **Frame Packing does nothing?** The app sends the "AUTO" 3D value; whether the OEM service maps it to Frame Packing is not verifiable from the app. A toast appears if the system refuses.
-
-## 10. Limits
-
-* Static analysis and on-device testing by the maintainer only; **ART bytecode verification of hand-written smali cannot be checked off-device**.
-* Evidence level per feature is in `CHANGELOG.md` ("proved / compiled / to test").
-* The build without the private overlay (no iris/aperture files) was **not** compiled or tested; the overlay build was proven to reproduce the maintainer's decoded source tree file for file (see `docs/BUILD.md`).
-* MQTT: plain TCP, QoS 0, no persistence while offline.
-* Only KD11CN firmware 1.1.52.6 is targeted.
-
-## 11. Building and contributing
-
-* Layout: `src/java` (MQTT client/UI/service, `Ent` entity table), `test/` (JVM test + local mini-broker), `smali-added/` (hand-written classes), `patches/` (zero-context diffs + deletion list), `scripts/` (English step, static checks), `apply.sh`, `setup.sh`, `CLAUDE.md`.
-* Tests: `./test/run_client_test.sh` (9 checks against a local Python broker on 127.0.0.1).
-* Static checks after a build: see `CLAUDE.md` ("Checks").
-* Contributing: one bug per change, never edit delivered output, keep optional features OFF by default, include a "proved / compiled / to test" note. Never commit APKs, keys, logs, decoded trees or vendor text. Run the audit greps in `CLAUDE.md` before every push.
-
-## 12. Credits
-
-The base app is a community modification of JMGO's Settings; credits shown in-app: "Settings+ based on work by Avlaak and rrrr44; testing by Yurilla". "JMGO" is a trademark of its owner; it is used here only to identify the product the project is compatible with.
+Français : [README.fr.md](README.fr.md) (build technique)
