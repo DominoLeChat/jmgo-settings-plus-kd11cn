@@ -51,7 +51,9 @@ jobs:
           app/build.sh --keystore "$RUNNER_TEMP/key.p12" --ks-alias settingsplus --ks-pass env:KS_PASS --out out
           rm -f "$RUNNER_TEMP/key.p12"
           ls out/SettingsPlus-*.apk
-          unzip -l out/SettingsPlus-*.apk | grep -q 'lib/arm64-v8a/libsettingsplus_mouse.so' || { echo "::error::air-mouse helper missing from the APK (clang/lld?)"; exit 1; }
+          for so in libsettingsplus_mouse.so libsettingsplus_audio.so; do
+            unzip -l out/SettingsPlus-*.apk | grep -q "lib/arm64-v8a/$so" || { echo "::error::$so missing from the APK (clang/lld?)"; exit 1; }
+          done
       - name: Publish release and channels
         run: |
           APK=$(ls out/SettingsPlus-*.apk); NOTES="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
