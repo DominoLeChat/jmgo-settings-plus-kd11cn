@@ -54,7 +54,13 @@ jobs:
           KS_PASS: ${{ secrets.SETTINGSPLUS_KS_PASS }}
         run: |
           [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] || { echo "::error::signing secrets are missing"; exit 1; }
-          umask 077; printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/key.p12"
+          umask 077; printf '%s' "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/key.p12"
+          # Diagnostics without revealing anything secret: compare the file hash with `sha256sum settingsplus-release.p12` on your machine.
+          echo "keystore file SHA-256: $(sha256sum "$RUNNER_TEMP/key.p12" | cut -d' ' -f1)"
+          if ! keytool -list -keystore "$RUNNER_TEMP/key.p12" -storetype PKCS12 -storepass:env KS_PASS -alias settingsplus | grep -i 'fingerprint'; then
+            echo "::error::SETTINGSPLUS_KS_PASS does not open the keystore in SETTINGSPLUS_KEYSTORE_B64 (or alias 'settingsplus' is missing). If the file SHA-256 above differs from your local file, set SETTINGSPLUS_KEYSTORE_B64 again; otherwise set SETTINGSPLUS_KS_PASS again."
+            exit 1
+          fi
           app/build.sh --keystore "$RUNNER_TEMP/key.p12" --ks-alias settingsplus --ks-pass env:KS_PASS --out "$GITHUB_WORKSPACE/out"
           rm -f "$RUNNER_TEMP/key.p12"
           ls out/SettingsPlus-*.apk
