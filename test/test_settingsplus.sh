@@ -54,6 +54,9 @@ S(){ "$ROOT/settingsplus.sh" 192.0.2.10 --build "$@" 2>&1; }
 R(){ "$ROOT/settingsplus.sh" 192.0.2.10 "$@" 2>&1; }
 installs(){ grep -c '^install' "$D/dev/adb.log"; }
 
+reset; out=$("$ROOT/settingsplus.sh" 192.0.2.10:37123 --build --check 2>&1); chk "host:port is split, not suffixed with :5555" '[ $? -eq 0 ] && grep -qx "connect 192.0.2.10:37123" "$D/dev/adb.log"'
+reset; out=$("$ROOT/settingsplus.sh" 192.0.2.10 37123 --build --check 2>&1); chk "separate port argument still works" '[ $? -eq 0 ] && grep -qx "connect 192.0.2.10:37123" "$D/dev/adb.log"'
+reset; out=$(S --check); chk "default port 5555" '[ $? -eq 0 ] && grep -qx "connect 192.0.2.10:5555" "$D/dev/adb.log"'
 reset; out=$(S --check); chk "check is read-only" '[ $? -eq 0 ] && grep -q "CHECK ONLY" <<<"$out" && ! grep -qE "^(install|pull|uninstall|push)" "$D/dev/adb.log" && [ ! -d "$D/home" ]'
 reset; out=$(S); chk "fresh install: key, stock pulled, build args, install" '[ $? -eq 0 ] && grep -q "Done: Settings+ 1.0.0" <<<"$out" && [ -f "$D/home/key.jks" ] && [ "$(stat -c %a "$D/home")" = 700 ] && grep -q -- "--stock .*/original-settings.apk --keystore $D/home/key.jks --ks-alias settingsplus --ks-pass file:$D/home/key.pass --app-id org.settingsplus.kd11cn" "$D/dev/build.args" && [ "$(cat "$D/dev/vc")" = 4000 ]'
 chk "permissions: allowed lines applied with app id, others skipped" '[ "$(wc -l < "$D/dev/granted")" = 4 ] && grep -q "whitelist +org.settingsplus.kd11cn" "$D/dev/granted" && grep -q "WRITE_SECURE_SETTINGS" "$D/dev/granted" && grep -q "x org.settingsplus.kd11cn/a.B" "$D/dev/granted" && grep -q "4 granted, 2 not granted" <<<"$out" && ! grep -q reboot "$D/dev/adb.log"'

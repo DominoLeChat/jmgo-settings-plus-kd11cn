@@ -43,6 +43,7 @@ Full list, including what is not available yet: [docs/FEATURES.md](docs/FEATURES
    cd settingsplus
    ./settingsplus.sh 192.168.x.y
    ```
+   If Android shows the address with a port (for example `192.168.x.y:37123` under *Wireless debugging*), type it exactly like that. Without a port, 5555 is used.
 3. The first time, accept the "Allow debugging?" prompt on the projector screen.
 
 The script checks the model and firmware, then downloads the latest **stable** release from this repository's [Releases](../../releases). It checks the download's size, SHA-256 and signing key, then installs Settings+ next to the original app, which stays untouched. Finally it grants the permissions Settings+ needs. Then open **Settings+** from the projector's app list.
