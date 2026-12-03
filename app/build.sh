@@ -8,7 +8,8 @@
 # When given, the build only checks that it is the projector's original settings app and records its version
 # in <out>/stock-info.txt. After installing, apply app/permissions.txt (one `adb shell` command per line).
 #
-# Needs: JDK 17 (javac), aapt2, an android.jar (API >= 28; or set EXTRA_BOOTCLASSPATH), a dexer (d8 from r8.jar, or dx), zipalign, apksigner.
+# Needs: JDK 17 (javac), aapt2, an android.jar (API >= 28; or set EXTRA_BOOTCLASSPATH), a dexer (d8 from r8.jar, or dx), zipalign, apksigner;
+# optional: clang + lld for the air-mouse helper (app/native).
 # ./setup.sh installs them; on Debian/Ubuntu `apt install android-sdk-platform-23 dalvik-exchange aapt zipalign apksigner`
 # is enough. Signing: pass --keystore (release). Without it a local test key is created in app/keys/ (git-ignored)
 # and a warning is printed: an APK signed with another key cannot update yours without an uninstall.
@@ -83,7 +84,8 @@ fi
 
 # ---- resources ---------------------------------------------------------------------------------------
 "$AAPT2" compile --dir "$HERE/res" -o "$W/res/compiled.zip"
-"$AAPT2" link -o "$W/base.apk" -I "$ANDROID_JAR" --manifest "$MANIFEST" --java "$W/gen" \
+# AAPT_ANDROID_JAR: optional framework jar for resources only (e.g. a newer one when ANDROID_JAR is old)
+"$AAPT2" link -o "$W/base.apk" -I "${AAPT_ANDROID_JAR:-$ANDROID_JAR}" --manifest "$MANIFEST" --java "$W/gen" \
   --min-sdk-version 21 --target-sdk-version 28 --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
   --rename-manifest-package "$APP_ID" --auto-add-overlay "$W/res/compiled.zip"
 
@@ -103,9 +105,24 @@ else
   echo "no dexer found (r8.jar or dx)" >&2; exit 1
 fi
 
+# ---- native air-mouse helper (optional) --------------------------------------------------------------
+# app/native/mouse_helper.c has no libc and no NDK dependency: any clang with lld builds it. Without them the
+# APK is built anyway and the air mouse uses its own drawn pointer instead of the system mouse pointer.
+CLANG="$(command -v clang || true)"
+if [ -n "$CLANG" ] && command -v ld.lld >/dev/null; then
+  mkdir -p "$W/native/lib/arm64-v8a"
+  "$CLANG" --target=aarch64-linux-none -std=c11 -Wall -Wextra -Werror -Os -ffreestanding -fno-builtin -fno-stack-protector \
+    -fno-pic -nostdlib -static -fuse-ld=lld -Wl,--build-id=none -s \
+    -o "$W/native/lib/arm64-v8a/libsettingsplus_mouse.so" "$HERE/native/mouse_helper.c"
+  echo "native:  air-mouse helper built"
+else
+  echo "WARNING: clang/ld.lld not found: air-mouse helper not built (the air mouse will draw its own pointer)."
+fi
+
 # ---- package, align, sign ----------------------------------------------------------------------------
 cp "$W/base.apk" "$W/unsigned.apk"
 (cd "$W/dex" && zip -q -0 "$W/unsigned.apk" classes*.dex)
+if [ -d "$W/native/lib" ]; then (cd "$W/native" && zip -q -0 -r "$W/unsigned.apk" lib); fi
 "$ZIPALIGN" -f -p 4 "$W/unsigned.apk" "$W/aligned.apk"
 if [ -z "$KEYSTORE" ]; then
   KEYSTORE="$HERE/keys/local-test.jks"

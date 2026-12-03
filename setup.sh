@@ -14,7 +14,7 @@ ANDROID_JAR_SHA=6cea1df3efb77103ac3e2beb9bf4718964b0e0869ab16d39d29d5cbae1c147ad
 SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
 if ! command -v javac >/dev/null || ! command -v zipalign >/dev/null || ! command -v apksigner >/dev/null; then
   $SUDO apt-get update -qq
-  $SUDO apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt zip unzip git curl python3 ca-certificates
+  $SUDO apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt zip unzip git curl python3 ca-certificates clang lld
 fi
 get(){ # url file sha256
   if [ ! -f "$2" ] || ! echo "$3  $2" | sha256sum -c --status; then
