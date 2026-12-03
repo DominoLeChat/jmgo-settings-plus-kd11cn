@@ -9,7 +9,9 @@ appops set {pkg} WRITE_SETTINGS allow
 pm grant {pkg} android.permission.WRITE_SECURE_SETTINGS
 # Video dimmer (a see-through layer over the picture).
 appops set {pkg} SYSTEM_ALERT_WINDOW allow
+# Send from phone: received files are saved in Download/SettingsPlus.
+pm grant {pkg} android.permission.WRITE_EXTERNAL_STORAGE
 #
-# Optional, OFF by default: Settings+ remote keys (settings key, remote key actions, fine volume, recent apps). Users enable it themselves in
+# Optional, OFF by default: Settings+ remote keys (settings key, remote key actions, fine volume, recent apps, air mouse). Users enable it themselves in
 # Accessibility, or uncomment (this replaces any other enabled accessibility service):
 # settings put secure enabled_accessibility_services {pkg}/org.settingsplus.key.SettingsKeyService

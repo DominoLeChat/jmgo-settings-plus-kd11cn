@@ -15,11 +15,11 @@ public final class Actions {
     public static final String[] IDS = {
         "OPEN_SETTINGS", "STOCK_SETTINGS", "OPEN_RECENTS", "GAMING_MODE_TOGGLE", "MEMC_CYCLE", "NEXT_ACTIVE_INPUT",
         "BRIGHTNESS_UP", "BRIGHTNESS_DOWN", "SMART_BRIGHTNESS_UP", "SMART_BRIGHTNESS_DOWN", "APERTURE_UP", "APERTURE_DOWN",
-        "DIMMER_TOGGLE", "AIRMOUSE_TOGGLE"};
+        "DIMMER_TOGGLE", "AIRMOUSE_TOGGLE", "PHONE_TRANSFER"};
     static final String[] LABELS = {
         "Open Settings+", "Original JMGO settings", "Recent apps", "Gaming mode on/off", "Motion smoothing: next level",
         "Next active input", "Brightness +", "Brightness -", "Smart brightness +", "Smart brightness -", "Iris: open one step",
-        "Iris: close one step", "Video dimmer on/off", "Air mouse on/off"};
+        "Iris: close one step", "Video dimmer on/off", "Air mouse on/off", "Send from phone"};
 
     public static String label(String id) {
         for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return LABELS[i];
@@ -60,6 +60,7 @@ public final class Actions {
                 return true;
             }
             case "AIRMOUSE_TOGGLE": org.settingsplus.mouse.AirMouse.toggle(c); return true;
+            case "PHONE_TRANSFER": org.settingsplus.transfer.PhoneTransfer.open(c); return true;
             default: return false;
         }
     }

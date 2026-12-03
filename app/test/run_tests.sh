@@ -13,6 +13,10 @@ java -cp "$O/logic:$AJ" LogicTest
 # air-mouse maths (no Android classes)
 javac -nowarn -encoding UTF-8 -d "$O/motion" "$APP/src/org/settingsplus/mouse/Motion.java" "$HERE/MotionTest.java"
 java -cp "$O/motion" MotionTest
+# "send from phone": QR encoder and local server (127.0.0.1)
+javac -nowarn -encoding UTF-8 -d "$O/transfer" "$APP/src/org/settingsplus/transfer/QrCode.java" "$APP/src/org/settingsplus/transfer/Page.java" \
+  "$APP/src/org/settingsplus/transfer/TransferServer.java" "$HERE/TransferTest.java"
+java -cp "$O/transfer" org.settingsplus.transfer.TransferTest
 # air-mouse native helper, built for this computer (x86_64 Linux only; skipped elsewhere)
 if [ "$(uname -sm)" = "Linux x86_64" ] && command -v clang >/dev/null && command -v ld.lld >/dev/null; then
   clang --target=x86_64-linux-none -std=c11 -Wall -Wextra -Werror -Os -ffreestanding -fno-builtin -fno-stack-protector \

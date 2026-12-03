@@ -17,6 +17,8 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <!-- Air mouse: motion stream of the already paired JMGO remote -->
     <uses-permission android:name="android.permission.BLUETOOTH"/>
+    <!-- Send from phone: files saved in Download/SettingsPlus (granted by the installer) -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
     <!-- UPDATE_MODULE_PERMISSIONS -->
 
     <uses-feature android:name="android.software.leanback" android:required="false"/>
@@ -48,6 +50,9 @@
             android:theme="@android:style/Theme.Material.NoActionBar.TranslucentDecor"/>
 
         <activity android:name=".mouse.Calibrator" android:exported="false" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"/>
+
+        <activity android:name=".transfer.PhoneTransfer" android:exported="false" android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"/>
 
         <receiver android:name=".feature.BootReceiver" android:exported="true">

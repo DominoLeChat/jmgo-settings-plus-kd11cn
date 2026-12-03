@@ -397,6 +397,9 @@ public final class Catalog {
         }));
         p.add(link("remote_keys", org.settingsplus.extra.RemoteKeys.page()));
         p.add(link("air_mouse", org.settingsplus.mouse.AirMouseSettings.page()));
+        p.add(action("phone_transfer", "Send from phone", new Item.Action() {
+            public String run(Context c) { org.settingsplus.transfer.PhoneTransfer.open(c); return null; }
+        }).summary("Scan a QR code with your phone to send files or text to the projector over Wi-Fi"));
         p.add(action("recent_apps", "Recent apps", new Item.Action() {
             public String run(Context c) { org.settingsplus.extra.RecentApps.open(c); return null; }
         }));
