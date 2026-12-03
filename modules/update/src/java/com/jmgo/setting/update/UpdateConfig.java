@@ -19,7 +19,6 @@ public final class UpdateConfig {
 
     /** Hard limits so a broken or hostile server cannot fill the disk. */
     public static final long MAX_MANIFEST_BYTES = 16 * 1024;
-    public static final long MAX_APK_BYTES = 200L * 1024 * 1024;
     public static final int CONNECT_TIMEOUT_MS = 15000;
     public static final int READ_TIMEOUT_MS = 30000;
 

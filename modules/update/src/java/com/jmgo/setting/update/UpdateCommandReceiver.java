@@ -13,7 +13,7 @@ import java.io.File;
  * Declared in the manifest with {@code android:permission="android.permission.DUMP"}: the adb shell
  * holds that permission, ordinary apps cannot get it, so no other app can trigger these actions.
  * <pre>
- * adb shell am broadcast -n com.jmgo.setting.clone/com.jmgo.setting.update.UpdateCommandReceiver -a com.jmgo.setting.update.BACKUP
+ * adb shell am broadcast -n &lt;app id&gt;/com.jmgo.setting.update.UpdateCommandReceiver -a com.jmgo.setting.update.BACKUP
  * adb shell am broadcast -n ...UpdateCommandReceiver -a com.jmgo.setting.update.RESTORE   (reads files/backups/restore.properties on external storage)
  * </pre>
  * The result is returned as the broadcast's result data ("OK ..." or "ERROR ...").

@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  *
  * <pre>
  * #backup.format=1
- * meta.package=com.jmgo.setting.clone
+ * meta.package=org.settingsplus.kd11cn
  * meta.versionCode=3862
  * meta.created=2026-12-03T08:00:00Z
  * p.&lt;prefsFile&gt;/&lt;key&gt;=&lt;type&gt;:&lt;value&gt;     type: b boolean, i int, l long, f float, s string, S string set

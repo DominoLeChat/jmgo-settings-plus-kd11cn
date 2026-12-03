@@ -24,9 +24,7 @@ import java.io.File;
 public final class UpdateActivity extends Activity implements UpdateManager.Listener {
     private UpdateManager um;
     private TextView status;
-    private Button checkBtn, getBtn, installBtn;
-    private UpdateInfo pending;
-    private File readyApk;
+    private Button checkBtn;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -45,14 +43,11 @@ public final class UpdateActivity extends Activity implements UpdateManager.List
         col.addView(status);
 
         checkBtn = button("Check for updates", new View.OnClickListener() { @Override public void onClick(View v) { um.check(UpdateActivity.this); } });
-        getBtn = button("Download and back up", new View.OnClickListener() { @Override public void onClick(View v) { if (pending != null) um.download(pending, UpdateActivity.this); } });
-        installBtn = button("Install update", new View.OnClickListener() { @Override public void onClick(View v) { if (readyApk != null) um.install(readyApk, UpdateActivity.this); } });
-        getBtn.setEnabled(false);
-        installBtn.setEnabled(false);
-        col.addView(checkBtn); col.addView(getBtn); col.addView(installBtn);
+        col.addView(checkBtn);
+        col.addView(text("Updates are installed from your computer, which backs up your settings first. " + UpdateManager.HOW_TO, 14));
 
         CheckBox auto = new CheckBox(this);
-        auto.setText("Check automatically once a day (only notifies, never installs)");
+        auto.setText("Check automatically once a day (only tells you, never installs)");
         auto.setChecked(um.autoCheck());
         auto.setFocusable(true);
         auto.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -63,33 +58,21 @@ public final class UpdateActivity extends Activity implements UpdateManager.List
         col.addView(text("Settings backup", 22));
         col.addView(button("Back up settings now", new View.OnClickListener() { @Override public void onClick(View v) { backupNow(); } }));
         col.addView(button("Restore last backup", new View.OnClickListener() { @Override public void onClick(View v) { confirmRestore(); } }));
-        col.addView(text("A backup is made automatically before every update. Passwords are never included: "
+        col.addView(text("settingsplus.sh makes a backup before every update. Passwords are never included: "
                 + "re-enter the MQTT password after restoring on a fresh install.", 14));
         if (!UpdateConfig.configured()) { checkBtn.setEnabled(false); status.setText("Online updates are not configured in this build"); }
 
         ScrollView sv = new ScrollView(this);
         sv.addView(col);
         setContentView(sv);
-        (checkBtn.isEnabled() ? checkBtn : getBtn).requestFocus();
+        (checkBtn.isEnabled() ? checkBtn : auto).requestFocus();
     }
 
     // ---- UpdateManager.Listener ----
     @Override public void onStatus(String t) { status.setText(t); }
     @Override public void onError(String t) { status.setText(t); }
 
-    @Override public void onUpdateAvailable(UpdateInfo info) {
-        pending = info;
-        getBtn.setEnabled(info != null);
-        if (info != null) getBtn.requestFocus();
-    }
-
-    @Override public void onReadyToInstall(UpdateInfo info, File apk, PrefsBackup.Result b) {
-        readyApk = apk;
-        status.setText("Version " + info.versionName + " verified. Settings backed up (" + b.count + " values). "
-                + "Press Install: Android will ask you to confirm.");
-        installBtn.setEnabled(true);
-        installBtn.requestFocus();
-    }
+    @Override public void onUpdateAvailable(UpdateInfo info) { /* the status text already says what to do */ }
 
     // ---- backup / restore ----
     private void backupNow() {

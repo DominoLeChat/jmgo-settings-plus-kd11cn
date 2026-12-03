@@ -25,11 +25,10 @@ Earlier line (firmware 1.1.31.25, 1.18 base, not covered by this repo's patches)
 | L10 | 3861 | L9 | MQTT input dialogs use the stock `dialog_common` look (rounded, centred, visible focus) | C; to test |
 | L11 | 3862 | L10 | **Frame Packing (Blu-ray 3D)** restored (patch C re-ported to 1.19 code; first faulty version was K1) | P, C; to test |
 
-## Unreleased (no APK, no versionCode change)
-* Public English `README.md`; the former technical README moved to `docs/PATCH-BUILD.md`.
-* Update & backup module `modules/update/` for the open-source app (GitHub Releases manifest `update.properties`, SHA-256 + signer checks, PackageInstaller with Android's confirmation, settings backup/restore without secrets). Not compiled into the patch-based build. Evidence: P, JVM tests 31/31, Android classes type-checked against API 28; to test on device.
-* `update.sh` (update from a computer with a settings backup pulled first; `--check`, `--backup-only`, `--restore`) and `scripts/make_update_manifest.sh`. Evidence: fake-adb tests 15/15; to test on device.
-
+## Unreleased (no APK)
+* Public English `README.md` (Settings+ as a companion to the original Chinese system settings app); the technical README of the patch-based build moved to `docs/PATCH-BUILD.md`.
+* `settingsplus.sh`: one-command install/update from a computer. Connects with adb, checks model and firmware, copies the original settings app read only, builds and signs with a personal key in `~/.settingsplus/`, backs up the settings, installs, grants the permissions from `app/permissions.txt`, and handles `--update`, `--check`, `--backup` and `--restore`. Evidence: fake-device tests 17/17; to test on the device.
+* `modules/update/`: in-app update check (notify only) and settings backup/restore without secrets. Evidence: JVM tests 28/28, Android classes type-checked against API 28; to test on the device.
 
 Static checks on L11 (vs. base): link errors 113 / 0 new, type errors 160 / 0 new, manifest 36 components / 0 missing, permissions identical, switch tables 65 / 0 defects, resources 2 and assets 2 pre-existing.
 Reproducibility of L11 from this repo: see `docs/BUILD.md`.

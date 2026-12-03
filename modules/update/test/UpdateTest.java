@@ -16,11 +16,10 @@ public final class UpdateTest {
     static void check(String name, boolean ok) { if (ok) passes++; else fails++; System.out.println((ok ? "PASS " : "FAIL ") + name); }
 
     static String manifest(String extra) {
-        return "format=1\npackage=com.jmgo.setting.clone\nversionCode=3863\nversionName=1.0.0\napk=JMGO-SettingsPlus-1.0.0.apk\n"
-                + "size=5\nsha256=" + Hashing.sha256("hello".getBytes()) + "\nsignerSha256=" + repeat('a', 64) + "\n" + extra;
+        return "format=1\npackage=org.settingsplus.kd11cn\nversionCode=3863\nversionName=1.0.0\n" + extra;
     }
 
-    static UpdateInfo parse(String s) throws Exception { return UpdateInfo.parse(new ByteArrayInputStream(s.getBytes("UTF-8")), "https://x.invalid/dl/"); }
+    static UpdateInfo parse(String s) throws Exception { return UpdateInfo.parse(new ByteArrayInputStream(s.getBytes("UTF-8"))); }
 
     static boolean rejects(String s) { try { parse(s); return false; } catch (Exception e) { return true; } }
 
@@ -35,24 +34,22 @@ public final class UpdateTest {
 
         // ---- manifest
         UpdateInfo i = parse(manifest("minFirmware=1.1.52.6\nmodel=KD11CN\n"));
-        check("manifest parsed", i.versionCode == 3863 && i.apkUrl.equals("https://x.invalid/dl/JMGO-SettingsPlus-1.0.0.apk") && i.size == 5);
-        check("compatible", i.incompatibility("com.jmgo.setting.clone", 3862, "KD11CN", "1.1.52.6") == null);
-        check("same version refused", "Already up to date".equals(i.incompatibility("com.jmgo.setting.clone", 3863, "KD11CN", "1.1.52.6")));
+        check("manifest parsed", i.versionCode == 3863 && "1.0.0".equals(i.versionName) && "KD11CN".equals(i.models));
+        check("compatible", i.incompatibility("org.settingsplus.kd11cn", 3862, "KD11CN", "1.1.52.6") == null);
+        check("same version refused", "Already up to date".equals(i.incompatibility("org.settingsplus.kd11cn", 3863, "KD11CN", "1.1.52.6")));
         check("other package refused", i.incompatibility("com.other", 1, "KD11CN", "1.1.52.6") != null);
-        check("other model refused", i.incompatibility("com.jmgo.setting.clone", 1, "N1S", "1.1.52.6") != null);
-        check("old firmware refused", i.incompatibility("com.jmgo.setting.clone", 1, "KD11CN", "1.1.31.25") != null);
-        check("unknown firmware refused", i.incompatibility("com.jmgo.setting.clone", 1, "KD11CN", null) != null);
+        check("other model refused", i.incompatibility("org.settingsplus.kd11cn", 1, "N1S", "1.1.52.6") != null);
+        check("old firmware refused", i.incompatibility("org.settingsplus.kd11cn", 1, "KD11CN", "1.1.31.25") != null);
+        check("unknown firmware refused", i.incompatibility("org.settingsplus.kd11cn", 1, "KD11CN", null) != null);
         check("bad format rejected", rejects(manifest("").replace("format=1", "format=2")));
-        check("path traversal in apk name rejected", rejects(manifest("").replace("apk=JMGO-SettingsPlus-1.0.0.apk", "apk=../../evil.apk")));
-        check("url in apk name rejected", rejects(manifest("").replace("apk=JMGO-SettingsPlus-1.0.0.apk", "apk=https://evil/x.apk")));
-        check("short sha rejected", rejects(manifest("").replace("signerSha256=" + repeat('a', 64), "signerSha256=abc")));
-        check("oversize rejected", rejects(manifest("").replace("size=5", "size=999999999999")));
         check("http notes rejected", rejects(manifest("notes=http://example.invalid/\n")));
+        check("bad versionName rejected", rejects(manifest("").replace("versionName=1.0.0", "versionName=1.0 <script>")));
+        check("bad model list rejected", rejects(manifest("model=KD11CN;rm\n")));
         check("missing field rejected", rejects(manifest("").replace("versionName=1.0.0\n", "")));
 
         // ---- backup codec
         BackupCodec.Backup b = new BackupCodec.Backup();
-        b.pkg = "com.jmgo.setting.clone"; b.versionCode = 3862; b.created = "2026-12-03T08:00:00Z";
+        b.pkg = "org.settingsplus.kd11cn"; b.versionCode = 3862; b.created = "2026-12-03T08:00:00Z";
         Map<String, Object> m = new TreeMap<String, Object>();
         LinkedHashSet<String> set = new LinkedHashSet<String>(Arrays.asList("a", "b\nc", "d\\e", ""));
         m.put("enabled", true); m.put("port", 1883); m.put("t", 1234567890123L); m.put("gain", 0.1f);
@@ -65,7 +62,7 @@ public final class UpdateTest {
         String txt = os.toString("UTF-8");
         BackupCodec.Backup r = BackupCodec.read(new ByteArrayInputStream(os.toByteArray()));
         Map<String, Object> rm = r.prefs.get("jmgo_mqtt");
-        check("backup meta", "com.jmgo.setting.clone".equals(r.pkg) && r.versionCode == 3862);
+        check("backup meta", "org.settingsplus.kd11cn".equals(r.pkg) && r.versionCode == 3862);
         check("backup types round-trip", rm != null && Boolean.TRUE.equals(rm.get("enabled")) && Integer.valueOf(1883).equals(rm.get("port"))
                 && Long.valueOf(1234567890123L).equals(rm.get("t")) && Float.valueOf(0.1f).equals(rm.get("gain")));
         check("backup strings round-trip", rm != null && m.get("host").equals(rm.get("host")) && m.get("city").equals(rm.get("city")));
@@ -77,29 +74,24 @@ public final class UpdateTest {
         boolean refused;
         try { BackupCodec.read(new ByteArrayInputStream("x=1\n".getBytes())); refused = false; } catch (Exception e) { refused = true; }
         check("foreign file refused", refused);
-        BackupCodec.Backup inj = BackupCodec.read(new ByteArrayInputStream(("meta.package=com.jmgo.setting.clone\np.f/pw_enc=s:x\np.../k=s:x\np.f/ok=q:1\np.f/k=b:maybe\n").getBytes()));
+        BackupCodec.Backup inj = BackupCodec.read(new ByteArrayInputStream(("meta.package=org.settingsplus.kd11cn\np.f/pw_enc=s:x\np.../k=s:x\np.f/ok=q:1\np.f/k=b:maybe\n").getBytes()));
         check("hostile backup entries skipped", inj.count() == 0 && inj.skipped == 4);
 
         // ---- download over loopback http (https is enforced for anything else)
         if (a.length >= 2) {
             int port = Integer.parseInt(a[0]);
             File root = new File(a[1]);
-            byte[] apk = new byte[300 * 1024];
-            new java.util.Random(1).nextBytes(apk);
-            FileOutputStream fo = new FileOutputStream(new File(root, "app.apk")); fo.write(apk); fo.close();
+            FileOutputStream fo = new FileOutputStream(new File(root, "update.properties")); fo.write(manifest("").getBytes("UTF-8")); fo.close();
+            byte[] big0 = new byte[300 * 1024];
+            fo = new FileOutputStream(new File(root, "big")); fo.write(big0); fo.close();
             String base = "http://127.0.0.1:" + port + "/";
-            File dest = new File(root, "dl/app.apk"); dest.getParentFile().mkdirs();
-            final long[] last = {0};
-            String h = HttpFetch.download(base + "app.apk", dest, apk.length, new HttpFetch.Progress() { public void onProgress(long d, long t) { last[0] = d; } });
-            check("download ok + hash", h.equals(Hashing.sha256(apk)) && dest.length() == apk.length && last[0] == apk.length);
-            boolean sizeErr;
-            try { HttpFetch.download(base + "app.apk", new File(root, "dl/x.apk"), apk.length - 1, null); sizeErr = false; } catch (Exception e) { sizeErr = true; }
-            check("size mismatch refused, no file left", sizeErr && !new File(root, "dl/x.apk").exists() && !new File(root, "dl/x.apk.part").exists());
+            UpdateInfo got = UpdateInfo.parse(new ByteArrayInputStream(HttpFetch.getBytes(base + "update.properties", UpdateConfig.MAX_MANIFEST_BYTES)));
+            check("manifest fetched over loopback", got.versionCode == 3863);
             boolean nf;
             try { HttpFetch.getBytes(base + "missing", 100); nf = false; } catch (Exception e) { nf = e.getMessage().contains("not found"); }
             check("404 reported", nf);
             boolean big;
-            try { HttpFetch.getBytes(base + "app.apk", 1000); big = false; } catch (Exception e) { big = true; }
+            try { HttpFetch.getBytes(base + "big", 1000); big = false; } catch (Exception e) { big = true; }
             check("manifest size limit", big);
             boolean plain;
             try { HttpFetch.getBytes("http://example.invalid/x", 100); plain = false; } catch (Exception e) { plain = e.getMessage().contains("https"); }
