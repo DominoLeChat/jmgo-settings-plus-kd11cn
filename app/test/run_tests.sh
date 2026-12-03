@@ -10,6 +10,17 @@ javac -nowarn -encoding UTF-8 -cp "$AJ" -d "$O/logic" "$APP/src/org/settingsplus
   "$APP/src/org/settingsplus/core/Item.java" "$APP/src/org/settingsplus/core/Page.java" "$APP/src/org/settingsplus/core/Backends.java" \
   "$APP/src/org/settingsplus/extra/VolumeSteps.java" "$APP/src/org/settingsplus/extra/EqProfiles.java" "$HERE/LogicTest.java"
 java -cp "$O/logic:$AJ" LogicTest
+# air-mouse maths (no Android classes)
+javac -nowarn -encoding UTF-8 -d "$O/motion" "$APP/src/org/settingsplus/mouse/Motion.java" "$HERE/MotionTest.java"
+java -cp "$O/motion" MotionTest
+# air-mouse native helper, built for this computer (x86_64 Linux only; skipped elsewhere)
+if [ "$(uname -sm)" = "Linux x86_64" ] && command -v clang >/dev/null && command -v ld.lld >/dev/null; then
+  clang --target=x86_64-linux-none -std=c11 -Wall -Wextra -Werror -Os -ffreestanding -fno-builtin -fno-stack-protector \
+    -fno-pic -nostdlib -static -fuse-ld=lld -o "$O/mouse_helper" "$APP/native/mouse_helper.c"
+  python3 -I "$HERE/mouse_helper_test.py" "$O/mouse_helper"
+else
+  echo "SKIP native helper test (needs Linux x86_64 with clang and lld)"
+fi
 # extras (pure helpers), against the classes of the last app/build.sh run
 CLS="$APP/../out/build/classes"
 if [ -d "$CLS/org/settingsplus/extra" ]; then

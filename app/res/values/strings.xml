@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">Settings+</string>
     <string name="settings_key_label">Settings+ remote keys</string>
-    <string name="settings_key_description">Opens Settings+ with the settings key of the remote and, if you turn on fine volume, handles the volume keys. It only sees key presses and does not read the screen.</string>
+    <string name="settings_key_description">Runs the remote-key actions you choose in Settings+ (the settings key opens Settings+), fine volume, and the air mouse (OK clicks at the pointer). It sees key presses and the name of the app in front, never the screen content.</string>
 </resources>

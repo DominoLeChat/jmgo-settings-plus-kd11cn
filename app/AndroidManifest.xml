@@ -15,6 +15,8 @@
     <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <!-- Air mouse: motion stream of the already paired JMGO remote -->
+    <uses-permission android:name="android.permission.BLUETOOTH"/>
     <!-- UPDATE_MODULE_PERMISSIONS -->
 
     <uses-feature android:name="android.software.leanback" android:required="false"/>
@@ -27,6 +29,7 @@
         android:banner="@drawable/banner"
         android:theme="@style/AppTheme"
         android:allowBackup="false"
+        android:extractNativeLibs="true"
         android:supportsRtl="false">
 
         <activity android:name=".ui.MainActivity" android:exported="true" android:launchMode="singleTask"
@@ -43,6 +46,9 @@
         <service android:name=".extra.VideoDimmer" android:exported="false"/>
         <activity android:name=".extra.RecentAppsActivity" android:exported="false" android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Material.NoActionBar.TranslucentDecor"/>
+
+        <activity android:name=".mouse.Calibrator" android:exported="false" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"/>
 
         <receiver android:name=".feature.BootReceiver" android:exported="true">
             <intent-filter>
