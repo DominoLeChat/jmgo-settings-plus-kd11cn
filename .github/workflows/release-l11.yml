@@ -1,3 +1,4 @@
+# (re-run after fixing the build script path handling)
 # Builds, signs and publishes Settings+ L11 (the patched ORIGINAL settings app, identical to the tested L11 plus the in-app
 # updater) when l11/VERSION changes on main, or by hand. Tag = "v" + version name (e.g. v1.0.0-l11-alpha.1).
 # Inputs come from the fixed pre-release "l11-inputs" (delta, overlay, checkpoints, original settings app 8.1.1158).
