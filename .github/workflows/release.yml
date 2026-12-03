@@ -1,17 +1,15 @@
-# Builds, signs and publishes Settings+ when app/VERSION changes on main (or a version tag is pushed, or it is started by hand).
-# The tag is "v" + the version name in app/VERSION; if that release already exists, the run does nothing.
-#   X.Y.Z          -> stable release v X.Y.Z; the stable AND alpha channels point to it
-#   X.Y.Z-alpha.N  -> pre-release;           only the alpha channel points to it
-# The versionCode in app/VERSION must be higher than the channel's current one. Channel files live as assets of the fixed pre-release "channels".
-# Secrets (Settings > Secrets and variables > Actions): SETTINGSPLUS_KEYSTORE_B64 (base64 of the PKCS12 keystore,
-# alias "settingsplus") and SETTINGSPLUS_KS_PASS. They never leave this job; the key is deleted at the end.
+# Builds, signs and publishes Settings+ L11 (the patched ORIGINAL settings app, identical to the tested L11 plus the in-app
+# updater) when l11/VERSION changes on main, or by hand. Tag = "v" + version name (e.g. v1.0.0-l11-alpha.1).
+# Inputs come from the fixed pre-release "l11-inputs" (delta, overlay, checkpoints, original settings app 8.1.1158).
+# Versions whose name contains "alpha" go to the alpha channel only; others to stable and alpha. Channel files are
+# l11-stable.properties / l11-alpha.properties on the "channels" pre-release.
+# Secrets: (SETTINGSPLUS_KEYSTORE_B64, SETTINGSPLUS_KS_PASS). The key is deleted at the end.
 name: release
 on:
   push:
     branches: [main]
-    paths: ['app/VERSION', '.github/workflows/release.yml']
-    tags: ['v*', '!v*-l11-*']   # the L11 line has its own workflow (release-l11.yml)
-  workflow_dispatch:   # manual re-run on the current main (Actions > release > Run workflow)
+    paths: ['l11/VERSION', '.github/workflows/release.yml']
+  workflow_dispatch:
 permissions:
   contents: write
 concurrency: release
@@ -22,33 +20,31 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Check tag and version
+      - name: Check version
         run: |
-          read -r VN VC < app/VERSION
+          read -r VN VC < l11/VERSION
           TAG="v$VN"; echo "TAG=$TAG" >> "$GITHUB_ENV"
-          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$TAG" ]; then echo "::error::tag $GITHUB_REF_NAME does not match app/VERSION ($VN)"; exit 1; fi
-          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $TAG already exists: nothing to do."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
-          case "$TAG" in *-*) CHANNELS=alpha; PRE=--prerelease;; *) CHANNELS="stable alpha"; PRE="";; esac
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "Release $TAG already exists: nothing to do."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
+          case "$VN" in *alpha*) CHANNELS=alpha; PRE=--prerelease;; *) CHANNELS="stable alpha"; PRE="";; esac
           { echo "CHANNELS=$CHANNELS"; echo "PRE=$PRE"; } >> "$GITHUB_ENV"
           for ch in stable alpha; do
-            if gh release download channels -p "$ch.properties" -O "/tmp/old-$ch" -R "$GITHUB_REPOSITORY" 2>/dev/null; then
+            if gh release download channels -p "l11-$ch.properties" -O "/tmp/old-$ch" -R "$GITHUB_REPOSITORY" 2>/dev/null; then
               old=$(sed -n 's/^versionCode=//p' "/tmp/old-$ch")
-              if [ "$VC" -le "${old:-0}" ] && [[ " $CHANNELS " == *" $ch "* ]]; then
-                echo "::error::versionCode $VC is not higher than the $ch channel's $old"; exit 1; fi
+              if [ "$VC" -le "${old:-0}" ] && [[ " $CHANNELS " == *" $ch "* ]]; then echo "::error::versionCode $VC is not higher than the $ch channel's $old"; exit 1; fi
             fi
           done
       - name: Tools
         if: env.SKIP != '1'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt clang lld unzip
-          sudo apt-get install -y --no-install-recommends aapt2 || true   # package name differs between releases; build.sh reports if aapt2 is missing
+          sudo apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt unzip git python3 xz-utils openssl
           ./setup.sh
-      - name: Point the updater at this repository
+      - name: Get the inputs
         if: env.SKIP != '1'
-        run: sed -i "s#public static final String REPO = \"\";#public static final String REPO = \"$GITHUB_REPOSITORY\";#" modules/update/src/java/com/jmgo/setting/update/UpdateConfig.java && grep -q "REPO = \"$GITHUB_REPOSITORY\"" modules/update/src/java/com/jmgo/setting/update/UpdateConfig.java
-      - name: Build and sign
+        run: |
+          mkdir -p in && gh release download l11-inputs -D in -R "$GITHUB_REPOSITORY"
+          (cd in && sha256sum -c l11-inputs.tar.xz.sha256 && tar -xJf l11-inputs.tar.xz)
+      - name: Build, check 1:1 and sign
         if: env.SKIP != '1'
         env:
           KS_B64: ${{ secrets.SETTINGSPLUS_KEYSTORE_B64 }}
@@ -56,27 +52,21 @@ jobs:
         run: |
           [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] || { echo "::error::signing secrets are missing"; exit 1; }
           umask 077; printf '%s' "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/key.p12"
-          # Diagnostics without revealing anything secret: compare the file hash with `sha256sum settingsplus-release.p12` on your machine.
-          echo "keystore file SHA-256: $(sha256sum "$RUNNER_TEMP/key.p12" | cut -d' ' -f1)"
-          if ! keytool -list -keystore "$RUNNER_TEMP/key.p12" -storetype PKCS12 -storepass:env KS_PASS -alias settingsplus | grep -i 'fingerprint'; then
-            echo "::error::SETTINGSPLUS_KS_PASS does not open the keystore in SETTINGSPLUS_KEYSTORE_B64 (or alias 'settingsplus' is missing). If the file SHA-256 above differs from your local file, set SETTINGSPLUS_KEYSTORE_B64 again; otherwise set SETTINGSPLUS_KS_PASS again."
-            exit 1
-          fi
-          app/build.sh --keystore "$RUNNER_TEMP/key.p12" --ks-alias settingsplus --ks-pass env:KS_PASS --out "$GITHUB_WORKSPACE/out"
-          rm -f "$RUNNER_TEMP/key.p12"
-          ls out/SettingsPlus-*.apk
-          for so in libsettingsplus_mouse.so libsettingsplus_audio.so; do
-            unzip -l out/SettingsPlus-*.apk | grep -q "lib/arm64-v8a/$so" || { echo "::error::$so missing from the APK (clang/lld?)"; exit 1; }
-          done
+          keytool -list -keystore "$RUNNER_TEMP/key.p12" -storetype PKCS12 -storepass:env KS_PASS -alias settingsplus | grep -i fingerprint \
+            || { echo "::error::the signing secrets do not open the keystore"; exit 1; }
+          l11/build.sh --stock in/original-settings-8.1.1158.apk --inputs in/l11-inputs --out "$GITHUB_WORKSPACE/out" \
+            --keystore "$RUNNER_TEMP/key.p12" --ks-alias settingsplus --ks-pass env:KS_PASS --repo "$GITHUB_REPOSITORY" | tee out.log
+          rm -f "$RUNNER_TEMP/key.p12"; grep -q "RESULT: 1:1 reproduction of L11 confirmed" out.log
       - name: Publish release and channels
         if: env.SKIP != '1'
         run: |
-          APK=$(ls out/SettingsPlus-*.apk); NOTES="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
-          gh release create "$TAG" "$APK" $PRE --target "$GITHUB_SHA" --title "Settings+ ${TAG#v}" --generate-notes -R "$GITHUB_REPOSITORY"
+          APK=$(ls out/SettingsPlus-L11-*.apk); NOTES="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+          sed "s#@REPO@#$GITHUB_REPOSITORY#; s#@TAG@#$TAG#" install-l11.sh > out/install-l11.sh
+          gh release create "$TAG" "$APK" out/install-l11.sh $PRE --target "$GITHUB_SHA" --title "Settings+ L11 ${TAG#v}" --generate-notes -R "$GITHUB_REPOSITORY"
           gh release view channels -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create channels --prerelease --title "Update channels (used by the app, do not delete)" \
-              --notes "stable.properties and alpha.properties tell Settings+ which release to install." -R "$GITHUB_REPOSITORY"
+            gh release create channels --prerelease --title "Update channels (used by the app, do not delete)" --notes "Channel files tell Settings+ which release to install." -R "$GITHUB_REPOSITORY"
           for ch in $CHANNELS; do
-            scripts/make_channel_file.sh "$APK" "$TAG" "$ch" --out out/channels --notes "$NOTES"
-            gh release upload channels "out/channels/$ch.properties" --clobber -R "$GITHUB_REPOSITORY"
+            tools/make_channel_file.sh "$APK" "$TAG" "$ch" --out out/channels --notes "$NOTES"
+            mv "out/channels/$ch.properties" "out/channels/l11-$ch.properties"
+            gh release upload channels "out/channels/l11-$ch.properties" --clobber -R "$GITHUB_REPOSITORY"
           done

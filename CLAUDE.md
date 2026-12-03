@@ -1,10 +1,10 @@
 # CLAUDE.md — working on JMGO Settings+ (KD11CN) with Claude Code (web or CLI)
 
 ## What this repo is
-Patches + own code for the JMGO KD11CN settings app. **No vendor or third-party code is stored here** (no smali/resources/assets of the base app, no APK). The only inputs you may need and do not have: the base APK (SHA-256 in `apply.sh`) and, for the full build, a private overlay. In a web session you usually have neither: you can work on `src/java`, `test/`, `smali-added/`, `patches/`, `scripts/`, docs; you **cannot** build the APK or run the full checks. Say so instead of guessing.
+Generator of Settings+ L11 for the JMGO KD11CN: `install-l11.sh` (entry script) and `l11/` (build with checkpoints, patches, own classes, MQTT, updater). The build inputs (delta, overlay, original settings app) live in the pre-release `l11-inputs`, not in git; no APK is committed. In a web session you can work on `l11/`, `test/`, `tools/`, docs and run the offline tests; building needs the inputs and the original settings app (see `l11/README.md`). Say what could not be verified instead of guessing.
 
 ## Environment
-* **JDK 17 only**, enforced by `tools/jdk17.sh` (sourced by every script that runs Java; stops if java/javac ≠ 17, no fallback). JDK ≥19 changes `Float.toString`, so apktool writes different float comments in smali (e.g. `# 3.3229018E9f` vs `# 3.32290176E9f`) and the decoded tree no longer matches; d8 8.0.40 also crashes on JDK 21 javac output. Cloud containers often ship JDK 21 by default: always run `./setup.sh`. See docs/PATCH-BUILD.md "Why JDK 17".
+* **JDK 17 only**, enforced by `tools/jdk17.sh` (sourced by every script that runs Java; stops if java/javac ≠ 17, no fallback). JDK ≥19 changes `Float.toString`, so apktool writes different float comments in smali (e.g. `# 3.3229018E9f` vs `# 3.32290176E9f`) and the decoded tree no longer matches; d8 8.0.40 also crashes on JDK 21 javac output. Cloud containers often ship JDK 21 by default: always run `./setup.sh`. See `tools/jdk17.sh`.
 * `./setup.sh` (< 5 min): JDK 17 (installed even if another JDK exists, set via update-alternatives), zipalign, apksigner, aapt, apktool 3.0.3, r8 8.0.40, android.jar 34 (SHA-256 verified).
 * **Network domains to allow:** `deb.debian.org` (or `archive.ubuntu.com`), `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`, `dl.google.com`, `maven.google.com`. Nothing else is needed. No device, no adb: the maintainer tests and pastes logs.
 * Run builds from a normal directory: apktool executes an extracted `aapt2` from the temp dir (a `noexec` `/tmp` fails with "Permission denied").
@@ -29,15 +29,15 @@ Patches + own code for the JMGO KD11CN settings app. **No vendor or third-party 
 * Firmware facts: AI DBL is switched off by the *firmware* (event `display.highRefreshRate=true`) and never re-enabled → AutoRestore. HFR cannot be turned off while VRR is on → Gaming-mode OFF order VRR → HFR → ALLM → low-latency. 3D "Frame Packing" sends value 3 (AUTO); the OEM service decides.
 
 ## Checks (run after every build, compare with the base, not with absolute numbers)
-`scripts/checks/` — all take a decoded APK directory:
+`tools/checks/` — all take a decoded APK directory:
 | Check | Command | Meaning |
 |---|---|---|
-| Linking | `python3 -I scripts/checks/verify.py dec 100000` | missing classes/methods/fields (baseline = same run on the base tree; new errors must be 0) |
-| Types | `python3 -I scripts/checks/verify_types.py dec 100000` | observer/listener type mismatches |
-| Manifest | `python3 -I scripts/checks/verify_manifest.py dec` | every declared component class exists |
-| Switch tables | `python3 -I scripts/checks/verify_switch2.py dec <base-tree>` | switch-on-id tables still match the ids |
-| Resources | `python3 -I scripts/checks/verify_res.py dec` | unknown ids in layouts/code |
-| Assets | `python3 -I scripts/checks/verify_assets.py dec` | assets referenced exist |
+| Linking | `python3 -I tools/checks/verify.py dec 100000` | missing classes/methods/fields (baseline = same run on the base tree; new errors must be 0) |
+| Types | `python3 -I tools/checks/verify_types.py dec 100000` | observer/listener type mismatches |
+| Manifest | `python3 -I tools/checks/verify_manifest.py dec` | every declared component class exists |
+| Switch tables | `python3 -I tools/checks/verify_switch2.py dec <base-tree>` | switch-on-id tables still match the ids |
+| Resources | `python3 -I tools/checks/verify_res.py dec` | unknown ids in layouts/code |
+| Assets | `python3 -I tools/checks/verify_assets.py dec` | assets referenced exist |
 | Permissions | `aapt2 dump permissions <apk>` before/after | must be identical unless a change is the point |
 Baselines recorded for L11 (maintainer's tree): link 113, types 160, manifest 36 components, switch 65, resources 2, assets 2 — all pre-existing, 0 new. Optional `FWROOT=<decoded framework smali>` improves `verify.py`.
 
