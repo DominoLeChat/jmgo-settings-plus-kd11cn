@@ -2,7 +2,8 @@
 # Settings+ for JMGO KD11CN: install from a computer in one command. Later updates can be done in the app itself
 # (System > Updates & backup), without a computer.
 #
-#   ./settingsplus.sh <projector IP> [port]          install the latest STABLE release (or update to it)
+#   ./settingsplus.sh <projector IP>[:port]          install the latest STABLE release (or update to it); default port 5555,
+#                                                    give the port shown by Android's "Wireless debugging" if it differs
 #   ./settingsplus.sh <projector IP> --alpha         same with the latest ALPHA (test) release
 #   ./settingsplus.sh <projector IP> --check         read-only: show what would happen
 #   ./settingsplus.sh <projector IP> --backup        copy the app's settings to ./backups/
@@ -26,8 +27,9 @@ if [ -z "$REPO" ] && command -v git >/dev/null; then
   REPO=$(git -C "$ROOT" remote get-url origin 2>/dev/null | sed -nE 's#^(https://github\.com/|git@github\.com:)([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)$#\2#p' | sed 's/\.git$//' || true); fi
 FROM="${SETTINGSPLUS_FROM:-}"   # tests/offline: a folder holding <channel>.properties and the APK, instead of GitHub
 
-usage(){ sed -n 2,17p "$0"; exit 2; }
+usage(){ sed -n 2,18p "$0"; exit 2; }
 IP="${1:-}"; [ -n "$IP" ] && [ "${IP#-}" = "$IP" ] || usage; shift; PORT=5555
+if [[ "$IP" =~ ^([^:]+):([0-9]+)$ ]]; then IP="${BASH_REMATCH[1]}"; PORT="${BASH_REMATCH[2]}"; fi   # host:port
 [[ "${1:-}" =~ ^[0-9]+$ ]] && { PORT="$1"; shift; }
 MODE=install RESTORE="" FORCEFW=0 FETCHED=0 SRC=release CH=stable UPDATE=0
 ARGS=("$@")
