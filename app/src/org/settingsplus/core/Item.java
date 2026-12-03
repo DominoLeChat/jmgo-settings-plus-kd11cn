@@ -31,6 +31,9 @@ public final class Item {
     /** String option edited in a dialog. {@link #set} returns an error text or null. */
     public interface Text { String get(Context c); String set(Context c, String v); }
 
+    /** Choice list computed on the device (e.g. installed screensavers); may block. Returns {values, labels}. */
+    public interface Choices { Object[] load(Context c); }
+
     /** Upper bound computed from the device (e.g. number of iris positions); may block. */
     public interface Range { int max(Context c); }
 
@@ -46,6 +49,7 @@ public final class Item {
     /** Optional dynamic summary, refreshed with the value (worker thread). */
     public Info status;
     public Range range;
+    public Choices choices;
     /** Read the value back after a write and report a refusal (off for asynchronous writes). */
     public boolean verify = true;
     public Text text;

@@ -272,12 +272,21 @@ public final class MainActivity extends Activity {
 
     // ------------------------------------------------------------------ values
 
+    private Object[] loadChoices(Item i) {
+        try {
+            Object[] r = i.choices.load(this);
+            if (r != null && ((int[]) r[0]).length == ((String[]) r[1]).length) return r;
+        } catch (Throwable t) { android.util.Log.w("SettingsPlus", "choices " + i.id, t); }
+        return null;
+    }
+
     private void refreshValues() {
         final Page p = stack.get(stack.size() - 1);
         final List<Item> items = new ArrayList<>(p.items);
         worker.post(new Runnable() {
             public void run() {
                 for (final Item i : items) {
+                    final Object[] ch = i.choices != null ? loadChoices(i) : null;
                     final int v = i.backend != null ? i.backend.read(MainActivity.this) : Middleware.UNAVAILABLE;
                     final int max = i.range != null ? i.range.max(MainActivity.this) : i.max;
                     final String info = i.info != null ? safe(i.info, MainActivity.this) : null;
@@ -286,6 +295,7 @@ public final class MainActivity extends Activity {
                     ui.post(new Runnable() { public void run() {
                         if (stack.isEmpty() || stack.get(stack.size() - 1) != p) return;
                         if (i.range != null) i.max = max;
+                        if (ch != null) { i.labels = (String[]) ch[1]; i.values = (int[]) ch[0]; }
                         if (i.backend != null && !pendingWrite.containsKey(i)) values.put(i, v);
                         RowViews rv = views.get(i);
                         if (rv == null) return;
