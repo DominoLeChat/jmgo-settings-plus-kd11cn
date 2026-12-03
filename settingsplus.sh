@@ -137,7 +137,7 @@ build_apk(){
     mkdir -p "$KEYDIR"; chmod 700 "$KEYDIR"
     ( umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$KEYDIR/key.pass" )
     SETTINGSPLUS_KS_PASS="$(cat "$KEYDIR/key.pass")" keytool -genkeypair -keystore "$KEYDIR/key.jks" -storetype PKCS12 \
-      -alias settingsplus -keyalg RSA -keysize 3072 -validity 36500 -dname "CN=Settings+ personal key" \
+      -alias settingsplus -keyalg RSA -keysize 3072 -validity 36500 -dname "CN=SettingsPlus personal key" \
       -storepass:env SETTINGSPLUS_KS_PASS >/dev/null 2>&1 || die "keytool could not create the key"
     chmod 600 "$KEYDIR/key.jks"
     echo "Created $KEYDIR/key.jks. Back up this folder: builds signed with another key cannot update this one."

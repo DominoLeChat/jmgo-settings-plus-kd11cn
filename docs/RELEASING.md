@@ -30,7 +30,7 @@ Releases are built, signed and published by GitHub Actions (`.github/workflows/r
 1. Create the project signing key **once**, keep it offline with a backup (losing it means every user has to reinstall):
    ```sh
    keytool -genkeypair -keystore settingsplus-release.p12 -storetype PKCS12 -alias settingsplus \
-           -keyalg RSA -keysize 3072 -validity 36500 -dname "CN=Settings+"
+           -keyalg RSA -keysize 3072 -validity 36500 -dname "CN=SettingsPlus"
    ```
 2. Store it as repository secrets (Settings ▸ Secrets and variables ▸ Actions), from the folder holding the key:
    ```sh
