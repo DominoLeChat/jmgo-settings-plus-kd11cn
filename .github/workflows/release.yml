@@ -36,7 +36,7 @@ jobs:
       - name: Tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt
+          sudo apt-get install -y --no-install-recommends openjdk-17-jdk-headless zipalign apksigner aapt clang lld unzip
           sudo apt-get install -y --no-install-recommends aapt2 || true   # package name differs between releases; build.sh reports if aapt2 is missing
           ./setup.sh
       - name: Point the updater at this repository
@@ -51,6 +51,7 @@ jobs:
           app/build.sh --keystore "$RUNNER_TEMP/key.p12" --ks-alias settingsplus --ks-pass env:KS_PASS --out out
           rm -f "$RUNNER_TEMP/key.p12"
           ls out/SettingsPlus-*.apk
+          unzip -l out/SettingsPlus-*.apk | grep -q 'lib/arm64-v8a/libsettingsplus_mouse.so' || { echo "::error::air-mouse helper missing from the APK (clang/lld?)"; exit 1; }
       - name: Publish release and channels
         run: |
           APK=$(ls out/SettingsPlus-*.apk); NOTES="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
