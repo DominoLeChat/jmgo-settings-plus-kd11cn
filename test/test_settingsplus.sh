@@ -25,6 +25,8 @@ case "$1" in
         printf 'meta.package=org.settingsplus.kd11cn\nmeta.versionCode=3\n' > "$S/backup"
         echo 'Broadcast completed: result=0, data="OK 12 values; /sdcard/x"'; fi;;
    "am force-stop") ;;
+   "settings get secure enabled_accessibility_services"*) cat "$S/a11y" 2>/dev/null || echo null;;
+   "settings put secure enabled_accessibility_services"*|"settings put secure accessibility_enabled"*) echo "$2" >> "$S/a11yput";;
    "pm grant"*|"appops set"*|"settings put"*|"dumpsys deviceidle"*) echo "$2 $3 $4 $5 $6" >> "$S/granted";;
    *) echo "UNEXPECTED adb $*" >&2; exit 9;; esac;;
  *) echo "UNEXPECTED adb $*" >&2; exit 9;;
@@ -100,6 +102,12 @@ rm -rf "$D/rel"; mkrel 4001 1.0.1 stable; sed -i 's/^tag=.*/tag=v1\/..\/x/' "$D/
 rm -rf "$D/rel"; mkrel 4001 1.0.1 stable proj; printf 'apk vc=4001 vn=1.0.1 signer=evil\n' > "$D/rel/SettingsPlus-1.0.1.apk"; sed -i "s/^size=.*/size=$(wc -c < "$D/rel/SettingsPlus-1.0.1.apk")/; s/^sha256=.*/sha256=$(sha256sum "$D/rel/SettingsPlus-1.0.1.apk" | cut -d' ' -f1)/" "$D/rel/stable.properties"
 reset; out=$(R); chk "release: APK signed with another key refused" 'grep -q "not signed with the project key" <<<"$out" && [ "$(installs)" = 0 ]'
 out=$("$ROOT/scripts/make_channel_file.sh" "$D/rel/SettingsPlus-1.0.1.apk" v9.9.9 stable --out "$D/x" 2>&1); chk "channel script refuses a tag that differs from the APK version" 'grep -q "does not match" <<<"$out"'
+SVC=org.settingsplus.kd11cn/org.settingsplus.key.SettingsKeyService
+reset; out=$(S); chk "settings key: service enabled on a fresh projector" '[ $? -eq 0 ] && grep -qx "settings put secure enabled_accessibility_services '"'"'$SVC'"'"'" "$D/dev/a11yput" && grep -qx "settings put secure accessibility_enabled 1" "$D/dev/a11yput" && grep -q "settings key of the remote" <<<"$out"'
+reset; echo "com.jmgo.hippo/com.jmgo.middleware.service.JmgoKeyAccessibilityService" > "$D/dev/a11y"; out=$(S); chk "settings key: other services kept" '[ $? -eq 0 ] && grep -qx "settings put secure enabled_accessibility_services '"'"'com.jmgo.hippo/com.jmgo.middleware.service.JmgoKeyAccessibilityService:$SVC'"'"'" "$D/dev/a11yput"'
+reset; echo "x/y.Z:$SVC" > "$D/dev/a11y"; out=$(S); chk "settings key: already on, list untouched" '[ $? -eq 0 ] && [ ! -f "$D/dev/a11yput" ] && grep -q "already on" <<<"$out"'
+reset; echo "x/y.Z;reboot" > "$D/dev/a11y"; out=$(S); chk "settings key: odd list left alone" '[ $? -eq 0 ] && [ ! -f "$D/dev/a11yput" ] && grep -q "not changed" <<<"$out"'
+reset; out=$(S --no-settings-key); chk "--no-settings-key leaves accessibility alone" '[ $? -eq 0 ] && [ ! -f "$D/dev/a11yput" ] && grep -q "Open it from the app list" <<<"$out"'
 unset SETTINGSPLUS_FROM
 G="git -c user.name=t -c user.email=t@t.invalid"; mkdir -p "$D/up" && ( cd "$D/up" && git init -q && cp "$ROOT/settingsplus.sh" . && $G add . && $G commit -qm r1 && $G tag v1.0.0 && echo "# newer" >> settingsplus.sh && $G commit -qam r2 && $G tag v1.0.1 && echo "# untagged" >> settingsplus.sh && $G commit -qam r3 && git checkout -q v1.0.0 )
 git clone -q "$D/up" "$D/clone2" 2>/dev/null; ( cd "$D/clone2" && git -c advice.detachedHead=false checkout -q v1.0.0 )

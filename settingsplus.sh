@@ -11,10 +11,12 @@
 #   ./settingsplus.sh <projector IP> --build         developers: build from this folder and sign with your own key
 #                                                    (~/.settingsplus/); such a build cannot take in-app updates
 #   other options: --update (first refresh this folder from git)  --force-firmware (other firmware, at your own risk)
+#                  --no-settings-key (do not turn on the remote keys service: the settings key keeps opening the original menu)
 #
 # Every install: checks model and firmware, verifies the APK (size, SHA-256, signing key), backs up the settings if
 # Settings+ is already installed, installs it next to the original settings app (which stays untouched) and grants
-# the permissions listed in app/permissions.txt.
+# the permissions listed in app/permissions.txt, then turns on the Settings+ remote keys service so that the remote's
+# settings key opens Settings+ (other accessibility services are kept).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 APPDIR="${SETTINGSPLUS_APPDIR:-$ROOT/app}"; BUILD="${SETTINGSPLUS_BUILD:-$APPDIR/build.sh}"
@@ -31,13 +33,13 @@ usage(){ sed -n 2,18p "$0"; exit 2; }
 IP="${1:-}"; [ -n "$IP" ] && [ "${IP#-}" = "$IP" ] || usage; shift; PORT=""
 if [[ "$IP" =~ ^([^:]+):([0-9]+)$ ]]; then IP="${BASH_REMATCH[1]}"; PORT="${BASH_REMATCH[2]}"; fi   # host:port
 [[ "${1:-}" =~ ^[0-9]+$ ]] && { PORT="$1"; shift; }
-MODE=install RESTORE="" FORCEFW=0 FETCHED=0 SRC=release CH=stable UPDATE=0
+MODE=install RESTORE="" FORCEFW=0 FETCHED=0 SRC=release CH=stable UPDATE=0 KEYSVC=1
 ARGS=("$@")
 while [ $# -gt 0 ]; do case "$1" in
   --check) MODE=check; shift;; --backup) MODE=backup; shift;;
   --restore) MODE=restore; RESTORE="${2:-}"; [ -n "$RESTORE" ] || usage; shift 2;;
   --alpha) CH=alpha; shift;; --build) SRC=build; shift;; --update) UPDATE=1; shift;;
-  --force-firmware) FORCEFW=1; shift;; --fetched) FETCHED=1; shift;; *) echo "unknown option $1" >&2; usage;; esac; done
+  --force-firmware) FORCEFW=1; shift;; --no-settings-key) KEYSVC=0; shift;; --fetched) FETCHED=1; shift;; *) echo "unknown option $1" >&2; usage;; esac; done
 
 say(){ printf '\n== %s\n' "$*"; }; die(){ echo "ERROR: $*" >&2; exit 1; }
 sha256(){ if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
@@ -217,9 +219,23 @@ if [ -f "$PERMS" ]; then
   done < "$PERMS"
 else echo "(no $PERMS)"; fi
 echo "$ok granted, $bad not granted"
+
+# ---- 5. settings key: the remote keys accessibility service, added to the ones already enabled ----------------
+enable_key_service(){
+  local svc="$PKG/org.settingsplus.key.SettingsKeyService" cur new
+  cur=$("${ADB[@]}" shell "settings get secure enabled_accessibility_services" </dev/null | tr -d '\r' || true)
+  [ "$cur" = null ] && cur=""
+  case ":$cur:" in *":$svc:"*|*":$PKG/.key.SettingsKeyService:"*) echo "already on"; return 0;; esac
+  [[ "$cur" =~ ^[A-Za-z0-9_.:/\$-]*$ ]] || { echo "not changed (unexpected accessibility list); enable \"Settings+ remote keys\" in Accessibility"; return 0; }
+  if [ -n "$cur" ]; then new="$cur:$svc"; else new="$svc"; fi
+  if "${ADB[@]}" shell "settings put secure enabled_accessibility_services '$new'" </dev/null >/dev/null 2>&1 \
+     && "${ADB[@]}" shell "settings put secure accessibility_enabled 1" </dev/null >/dev/null 2>&1; then echo "on: the settings key opens Settings+"
+  else echo "failed: enable \"Settings+ remote keys\" in Android's Accessibility settings"; fi; }
+if [ "$KEYSVC" = 1 ]; then say "settings key"; enable_key_service; fi
 if [ -n "$RESTORE_AFTER" ]; then say "put your settings back"; restore "$RESTORE_AFTER"; fi
 
-echo; echo "Done: Settings+ $VN is installed next to the original settings app. Open it from the app list."
+echo; echo "Done: Settings+ $VN is installed next to the original settings app."
+if [ "$KEYSVC" = 1 ]; then echo "Press the settings key of the remote to open it (long press: original settings)."; else echo "Open it from the app list."; fi
 [ "$SRC" = release ] && echo "Next updates: in Settings+, System > Updates & backup (channel: $CH). No computer needed."
 if [ -n "$BK" ]; then echo "Settings backup: $BK"; fi
 exit 0

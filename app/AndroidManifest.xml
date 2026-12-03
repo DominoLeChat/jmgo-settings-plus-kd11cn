@@ -37,6 +37,7 @@
         android:supportsRtl="false">
 
         <activity android:name=".ui.MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:theme="@style/PanelTheme" android:excludeFromRecents="true"
             android:configChanges="locale|keyboard|keyboardHidden|navigation|screenSize|orientation">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

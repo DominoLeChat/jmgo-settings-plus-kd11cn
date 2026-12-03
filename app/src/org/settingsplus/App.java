@@ -8,5 +8,6 @@ public final class App extends Application {
     @Override public void onCreate() {
         super.onCreate();
         BackgroundService.sync(this);
+        org.settingsplus.key.KeyServiceControl.ensure(this);
     }
 }

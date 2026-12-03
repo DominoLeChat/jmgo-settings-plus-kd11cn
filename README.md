@@ -22,10 +22,12 @@ The projector's own settings app is a Chinese-only system app. Settings+ is an e
 | Sound mode, surround, bass, treble, balance; HDMI CEC and ARC | yes | yes, in English |
 | Home Assistant | no | **MQTT with automatic discovery** (picture, light, gaming, 3D, sound, system), off by default |
 | Save and restore your picture settings | no | **yes** |
-| Settings key on the remote | opens the original app | can open Settings+ instead (optional) |
+| Settings key on the remote | opens the original quick menu | **opens Settings+** as a panel over the picture (press again to close; long press: original settings). Can be turned off |
 | Updates | n/a | **from the app, no computer needed**: stable or alpha channel, settings backed up first |
 
-Projection (keystone, focus, zoom, gimbal), Wi-Fi, Bluetooth and the other system pages are not duplicated. Settings+ opens the original app or the Android page for them. MQTT, the Settings key shortcut and the automatic update check are **off** until you turn them on.
+Projection (keystone, focus, zoom, gimbal), Wi-Fi, Bluetooth and the other system pages are not duplicated. Settings+ opens the original app or the Android page for them. MQTT and the automatic update check are **off** until you turn them on.
+
+Settings+ opens as a panel on the left of the screen, over the video or app in front, which keeps playing. The picture pages leave the picture undimmed so you can judge your changes.
 
 Full list, including what is not available yet: [docs/FEATURES.md](docs/FEATURES.md).
 
@@ -46,7 +48,7 @@ Full list, including what is not available yet: [docs/FEATURES.md](docs/FEATURES
    The IP address is enough: the script finds the ADB port by itself, even a random one (this can take up to a minute). If you know the port, you can also type `192.168.x.y:37123`.
 3. The first time, accept the "Allow debugging?" prompt on the projector screen.
 
-The script checks the model and firmware, then downloads the latest **stable** release from this repository's [Releases](../../releases). It checks the download's size, SHA-256 and signing key, then installs Settings+ next to the original app, which stays untouched. Finally it grants the permissions Settings+ needs. Then open **Settings+** from the projector's app list.
+The script checks the model and firmware, then downloads the latest **stable** release from this repository's [Releases](../../releases). It checks the download's size, SHA-256 and signing key, then installs Settings+ next to the original app, which stays untouched. Finally it grants the permissions Settings+ needs and turns on the Settings+ remote keys service. Then press the **settings key** of the remote (or open Settings+ from the app list). Add `--no-settings-key` to keep the original quick menu on that key.
 
 * `./settingsplus.sh 192.168.x.y --alpha` installs the latest test (alpha) version instead.
 * `./settingsplus.sh 192.168.x.y --check` only shows what would happen.

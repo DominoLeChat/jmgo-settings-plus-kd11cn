@@ -37,6 +37,8 @@ if [ -d "$CLS/org/settingsplus/extra" ]; then
   javac -nowarn -encoding UTF-8 -cp "$CLS:$AJ" -d "$O/extras" "$HERE/FirmwareSoundTest.java" "$HERE/KeyboardTest.java"
   java -cp "$O/extras:$CLS:${EXTRA_BOOTCLASSPATH:+$EXTRA_BOOTCLASSPATH:}$AJ" org.settingsplus.extra.FirmwareSoundTest
   java -cp "$O/extras:$CLS:${EXTRA_BOOTCLASSPATH:+$EXTRA_BOOTCLASSPATH:}$AJ" org.settingsplus.ime.KeyboardTest
+  javac -nowarn -encoding UTF-8 -cp "$CLS:$AJ" -d "$O/extras" "$HERE/KeyServiceTest.java"
+  java -cp "$O/extras:$CLS:${EXTRA_BOOTCLASSPATH:+$EXTRA_BOOTCLASSPATH:}$AJ" org.settingsplus.key.KeyServiceTest
 else
   echo "SKIP extras test (run app/build.sh first)"
 fi

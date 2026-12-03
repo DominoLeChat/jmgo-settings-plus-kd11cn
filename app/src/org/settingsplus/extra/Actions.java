@@ -6,7 +6,9 @@ import org.settingsplus.feature.GamingMode;
 import org.settingsplus.hw.Device;
 import org.settingsplus.hw.Keys;
 import org.settingsplus.hw.Middleware;
+import org.settingsplus.key.StockMenu;
 import org.settingsplus.ui.MainActivity;
+import org.settingsplus.ui.PanelWindow;
 
 /** Quick actions that can be put on remote keys. Ids are stored in preferences: never rename them. */
 public final class Actions {
@@ -36,14 +38,16 @@ public final class Actions {
         if (id == null) return false;
         switch (id) {
             case "OPEN_SETTINGS":
-                c.startActivity(new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                // Like the original quick menu: the panel opens over the picture; the same key closes it.
+                StockMenu.keyHandled();
+                StockMenu.dismiss(c);
+                if (!PanelWindow.toggle(c))
+                    c.startActivity(new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
                 return true;
-            case "STOCK_SETTINGS": {
-                Intent i = c.getPackageManager().getLaunchIntentForPackage("com.jmgo.setting.x");
-                if (i != null) c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); else Osd.message(c, "Original settings not found");
+            case "STOCK_SETTINGS":
+                if (!StockMenu.openOriginal(c)) Osd.message(c, "Original settings not found");
                 return true;
-            }
-            case "OPEN_RECENTS": RecentApps.open(c); return true;
+            case "OPEN_RECENTS": PanelWindow.close(); RecentApps.open(c); return true;
             case "GAMING_MODE_TOGGLE": GamingMode.request(c, null); return true;
             case "MEMC_CYCLE": memcCycle(c); return true;
             case "NEXT_ACTIVE_INPUT": InputCycle.run(c); return true;
@@ -60,8 +64,8 @@ public final class Actions {
                 return true;
             }
             case "AIRMOUSE_TOGGLE": org.settingsplus.mouse.AirMouse.toggle(c); return true;
-            case "PHONE_TRANSFER": org.settingsplus.transfer.PhoneTransfer.open(c); return true;
-            case "OPEN_DASHBOARD": Dashboard.open(c); return true;
+            case "PHONE_TRANSFER": PanelWindow.close(); org.settingsplus.transfer.PhoneTransfer.open(c); return true;
+            case "OPEN_DASHBOARD": PanelWindow.close(); Dashboard.open(c); return true;
             default: return false;
         }
     }

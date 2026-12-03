@@ -6,8 +6,9 @@ import android.view.accessibility.AccessibilityEvent;
 
 /**
  * Optional remote-key service, active only if the user enables it in Android's accessibility settings.
- * It sees key presses and the name of the app that comes to the front (for "Recent apps"), never the
- * screen content. It handles the volume keys when fine volume is on, the keys given an action in
+ * It sees key presses and the name of the app that comes to the front (for "Recent apps"). The only
+ * window content it looks at is one view id of the original settings app, to recognise its quick menu
+ * and replace it with Settings+ (see {@link StockMenu}). It handles the volume keys when fine volume is on, the keys given an action in
  * "Remote keys" (the settings key opens Settings+ by default), and OK/Back while the air-mouse pointer is
  * shown; every other key passes through untouched. Air-mouse clicks without the system pointer are
  * delivered as taps (gestures).
@@ -36,6 +37,7 @@ public final class SettingsKeyService extends AccessibilityService {
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {
         if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             org.settingsplus.extra.RecentApps.seen(this, event.getPackageName());
+            StockMenu.onWindow(this, event);
         }
     }
 
