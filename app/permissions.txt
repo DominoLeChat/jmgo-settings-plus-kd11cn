@@ -1,0 +1,17 @@
+# Commands to run after installing Settings+, one `adb shell` command per line.
+# {pkg} stands for the application id (default org.settingsplus.kd11cn). Lines starting with # are skipped.
+#
+# Foreground app for the MQTT "current app" sensor (read only; unused while MQTT is off).
+appops set {pkg} GET_USAGE_STATS allow
+# Screensaver delay (Android "screen off timeout" setting).
+appops set {pkg} WRITE_SETTINGS allow
+# Screensaver choice and sleep timeout, wireless ADB switch.
+pm grant {pkg} android.permission.WRITE_SECURE_SETTINGS
+# Video dimmer (a see-through layer over the picture).
+appops set {pkg} SYSTEM_ALERT_WINDOW allow
+# Send from phone: received files are saved in Download/SettingsPlus.
+pm grant {pkg} android.permission.WRITE_EXTERNAL_STORAGE
+#
+# Optional, OFF by default: Settings+ remote keys (settings key, remote key actions, fine volume, recent apps, air mouse). Users enable it themselves in
+# Accessibility, or uncomment (this replaces any other enabled accessibility service):
+# settings put secure enabled_accessibility_services {pkg}/org.settingsplus.key.SettingsKeyService

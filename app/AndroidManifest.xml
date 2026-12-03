@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings+ for JMGO KD11CN. The applicationId is chosen at build time (build.sh, option app-id); Java code lives in org.settingsplus. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.settingsplus">
+
+    <!-- MQTT and updates -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <!-- AutoRestore / MQTT after boot, only if enabled -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <!-- Optional "foreground app" MQTT sensor; Android asks the user to grant it, nothing breaks without it -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <!-- Air mouse: motion stream of the already paired JMGO remote -->
+    <uses-permission android:name="android.permission.BLUETOOTH"/>
+    <!-- Send from phone: files saved in Download/SettingsPlus (granted by the installer) -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <!-- Voice typing in the Settings+ keyboard (asked only when the user chooses Voice) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- UPDATE_MODULE_PERMISSIONS -->
+
+    <uses-feature android:name="android.software.leanback" android:required="false"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+
+    <application
+        android:name=".App"
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_launcher"
+        android:banner="@drawable/banner"
+        android:theme="@style/AppTheme"
+        android:allowBackup="false"
+        android:extractNativeLibs="true"
+        android:supportsRtl="false">
+
+        <activity android:name=".ui.MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="locale|keyboard|keyboardHidden|navigation|screenSize|orientation">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <service android:name=".feature.BackgroundService" android:exported="false"/>
+        <service android:name=".extra.WirelessAdbService" android:exported="false"/>
+        <service android:name=".extra.VideoDimmer" android:exported="false"/>
+        <activity android:name=".extra.RecentAppsActivity" android:exported="false" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.NoActionBar.TranslucentDecor"/>
+
+        <activity android:name=".mouse.Calibrator" android:exported="false" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"/>
+
+        <activity android:name=".extra.Dashboard" android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"/>
+        <activity android:name=".transfer.PhoneTransfer" android:exported="false" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"/>
+
+        <!-- Region Guard: local VPN, off by default (only the system can bind it) -->
+        <service android:name=".region.RegionGuard" android:exported="true" android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter><action android:name="android.net.VpnService"/></intent-filter>
+        </service>
+        <activity android:name=".region.RegionGuard$Consent" android:exported="false" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+
+        <receiver android:name=".feature.BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+
+        <service android:name=".ime.Keyboard" android:exported="true" android:label="@string/keyboard_name"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/keyboard_method"/>
+        </service>
+        <activity android:name=".ime.KeyboardPermission" android:exported="false" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <service android:name=".key.SettingsKeyService" android:exported="true"
+            android:label="@string/settings_key_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService"/>
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/settings_key_service"/>
+        </service>
+
+        <!-- UPDATE_MODULE_COMPONENTS -->
+    </application>
+</manifest>
