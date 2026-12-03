@@ -2,8 +2,8 @@
 # Settings+ for JMGO KD11CN: install from a computer in one command. Later updates can be done in the app itself
 # (System > Updates & backup), without a computer.
 #
-#   ./settingsplus.sh <projector IP>[:port]          install the latest STABLE release (or update to it); default port 5555,
-#                                                    give the port shown by Android's "Wireless debugging" if it differs
+#   ./settingsplus.sh <projector IP>[:port]          install the latest STABLE release (or update to it); without a port,
+#                                                    the ADB port is found automatically (it may be random)
 #   ./settingsplus.sh <projector IP> --alpha         same with the latest ALPHA (test) release
 #   ./settingsplus.sh <projector IP> --check         read-only: show what would happen
 #   ./settingsplus.sh <projector IP> --backup        copy the app's settings to ./backups/
@@ -28,7 +28,7 @@ if [ -z "$REPO" ] && command -v git >/dev/null; then
 FROM="${SETTINGSPLUS_FROM:-}"   # tests/offline: a folder holding <channel>.properties and the APK, instead of GitHub
 
 usage(){ sed -n 2,18p "$0"; exit 2; }
-IP="${1:-}"; [ -n "$IP" ] && [ "${IP#-}" = "$IP" ] || usage; shift; PORT=5555
+IP="${1:-}"; [ -n "$IP" ] && [ "${IP#-}" = "$IP" ] || usage; shift; PORT=""
 if [[ "$IP" =~ ^([^:]+):([0-9]+)$ ]]; then IP="${BASH_REMATCH[1]}"; PORT="${BASH_REMATCH[2]}"; fi   # host:port
 [[ "${1:-}" =~ ^[0-9]+$ ]] && { PORT="$1"; shift; }
 MODE=install RESTORE="" FORCEFW=0 FETCHED=0 SRC=release CH=stable UPDATE=0
@@ -53,13 +53,38 @@ fetch_latest(){
   [ "$CH" = alpha ] && tag=$(git -C "$ROOT" tag -l 'v[0-9]*' | sort -V | tail -1 || true)
   if [ -n "$tag" ]; then git -C "$ROOT" -c advice.detachedHead=false checkout --quiet "$tag"; echo "folder: release $tag"
   else git -C "$ROOT" pull --quiet --ff-only; echo "folder: $(git -C "$ROOT" log -1 --format=%h) (no release tag yet)"; fi; }
-if [ "$UPDATE" = 1 ] && [ "$FETCHED" = 0 ]; then fetch_latest; exec "$ROOT/settingsplus.sh" "$IP" "$PORT" "${ARGS[@]}" --fetched; fi
+if [ "$UPDATE" = 1 ] && [ "$FETCHED" = 0 ]; then fetch_latest; exec "$ROOT/settingsplus.sh" "$IP${PORT:+:$PORT}" "${ARGS[@]}" --fetched; fi
 
 # ---- 1. device ---------------------------------------------------------------------------------------------
 command -v adb >/dev/null || die "adb not found. Install Android platform-tools: https://developer.android.com/tools/releases/platform-tools"
+try_port(){ adb connect "$IP:$1" 2>/dev/null | grep -qiE "^(already )?connected" && PORT="$1"; }
+scan_ports(){   # TCP ports of $IP that accept a connection, in [$1,$2]; a closed port answers at once, a silent one is given 1 s
+  local a=$1 b=$2 n=${SETTINGSPLUS_SCAN_BATCH:-300} t p i
+  t=$(mktemp "${TMPDIR:-/tmp}/sp-scan.XXXXXX")
+  for ((p=a; p<=b; p+=n)); do
+    for ((i=p; i<p+n && i<=b; i++)); do { (exec 3<>"/dev/tcp/$IP/$i") 2>/dev/null && echo "$i" >> "$t"; } & done
+    for i in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(jobs -pr)" ] && break; sleep 0.1; done
+    kill $(jobs -pr) 2>/dev/null || true; wait 2>/dev/null || true
+    if [ -s "$t" ]; then sort -n "$t"; : > "$t"; fi
+  done; rm -f "$t"; }
+find_port(){
+  local p
+  # 1. already connected from this computer
+  for p in $(adb devices 2>/dev/null | awk -v h="$IP" 'index($1, h":")==1 && $2=="device" {sub(/.*:/, "", $1); print $1}'); do try_port "$p" && return 0; done
+  # 2. announced on the network (Android wireless debugging)
+  for p in $(adb mdns services 2>/dev/null | awk -v h="$IP" '{for (i=1;i<=NF;i++) if (index($i, h":")==1) {sub(/.*:/, "", $i); print $i}}'); do try_port "$p" && return 0; done
+  # 3. the classic port
+  try_port 5555 && return 0
+  # 4. search: try every open port of the projector
+  echo "searching the projector's ADB port (this can take a minute)..."
+  local r="${SETTINGSPLUS_SCAN_RANGE:-30000-65535}"
+  while read -r p; do [ -n "$p" ] && [ "$p" != 5555 ] && try_port "$p" && return 0; done < <(scan_ports "${r%-*}" "${r#*-}")
+  return 1; }
+say "connect to the projector ($IP${PORT:+:$PORT})"
+if [ -n "$PORT" ]; then try_port "$PORT" || die "cannot connect to $IP:$PORT. On the projector, turn on network debugging, then accept the prompt that appears"
+else find_port || die "cannot connect to $IP: no ADB port answers. On the projector, turn on network debugging (check the IP address), then run again"
+  echo "ADB port found: $PORT"; fi
 DEV="$IP:$PORT"; ADB=(adb -s "$DEV")
-say "connect to the projector ($DEV)"
-adb connect "$DEV" | grep -qiE "connected" || die "cannot connect. On the projector, turn on network debugging, then accept the prompt that appears"
 "${ADB[@]}" get-state >/dev/null 2>&1 || die "the projector did not authorise this computer: accept the debugging prompt on screen and run again"
 MODEL=$("${ADB[@]}" shell getprop ro.product.model | tr -d '\r'); FW=$("${ADB[@]}" shell getprop ro.system_ext.build.version.incremental | tr -d '\r')
 echo "model $MODEL, firmware $FW"

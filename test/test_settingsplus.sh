@@ -8,7 +8,9 @@ cat > "$D/bin/adb" <<'FAKE'
 [ "$1" = "-s" ] && shift 2
 S="$FAKE_STATE"; echo "$*" >> "$S/adb.log"
 case "$1" in
- connect) echo "connected to $2";;
+ connect) if [ -z "${FAKE_PORT:-}" ] || [ "${2##*:}" = "$FAKE_PORT" ]; then echo "connected to $2"; else echo "failed to connect to $2"; fi;;
+ devices) echo "List of devices attached"; [ -n "${FAKE_DEVICES:-}" ] && printf '%s\tdevice\n' "$FAKE_DEVICES";;
+ mdns) [ -n "${FAKE_MDNS:-}" ] && printf 'List of discovered mdns services\nadb-X1\t_adb-tls-connect._tcp\t%s\n' "$FAKE_MDNS";;
  get-state) echo device;;
  install) cp "$3" "$S/installed.apk"; grep -o 'vc=[0-9]*' "$3" | cut -d= -f2 > "$S/vc"; echo Success;;
  uninstall) rm -f "$S/vc" "$S/installed.apk"; echo Success;;
@@ -57,6 +59,13 @@ installs(){ grep -c '^install' "$D/dev/adb.log"; }
 reset; out=$("$ROOT/settingsplus.sh" 192.0.2.10:37123 --build --check 2>&1); chk "host:port is split, not suffixed with :5555" '[ $? -eq 0 ] && grep -qx "connect 192.0.2.10:37123" "$D/dev/adb.log"'
 reset; out=$("$ROOT/settingsplus.sh" 192.0.2.10 37123 --build --check 2>&1); chk "separate port argument still works" '[ $? -eq 0 ] && grep -qx "connect 192.0.2.10:37123" "$D/dev/adb.log"'
 reset; out=$(S --check); chk "default port 5555" '[ $? -eq 0 ] && grep -qx "connect 192.0.2.10:5555" "$D/dev/adb.log"'
+reset; out=$(FAKE_PORT=41234 FAKE_DEVICES=192.0.2.10:41234 S --check); chk "port found among connected devices" '[ $? -eq 0 ] && grep -q "ADB port found: 41234" <<<"$out" && ! grep -q "connect 192.0.2.10:5555" "$D/dev/adb.log"'
+reset; out=$(FAKE_PORT=41235 FAKE_MDNS=192.0.2.10:41235 S --check); chk "port found by mDNS" '[ $? -eq 0 ] && grep -q "ADB port found: 41235" <<<"$out"'
+P=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')
+python3 -c "import socket,time;s=socket.socket();s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);s.bind(('127.0.0.1',$P));s.listen(5);time.sleep(30)" & LP=$!; sleep 0.5
+reset; out=$(FAKE_PORT=$P SETTINGSPLUS_SCAN_RANGE=$((P-40))-$((P+40)) SETTINGSPLUS_SCAN_BATCH=25 "$ROOT/settingsplus.sh" 127.0.0.1 --build --check 2>&1); chk "port found by scanning" '[ $? -eq 0 ] && grep -q "ADB port found: $P" <<<"$out" && grep -qx "connect 127.0.0.1:5555" "$D/dev/adb.log"'
+reset; out=$(FAKE_PORT=1 SETTINGSPLUS_SCAN_RANGE=$((P+1))-$((P+20)) "$ROOT/settingsplus.sh" 127.0.0.1 --build --check 2>&1); chk "no port: clear error" '[ $? -ne 0 ] && grep -q "no ADB port answers" <<<"$out"'
+kill $LP 2>/dev/null
 reset; out=$(S --check); chk "check is read-only" '[ $? -eq 0 ] && grep -q "CHECK ONLY" <<<"$out" && ! grep -qE "^(install|pull|uninstall|push)" "$D/dev/adb.log" && [ ! -d "$D/home" ]'
 reset; out=$(S); chk "fresh install: key, stock pulled, build args, install" '[ $? -eq 0 ] && grep -q "Done: Settings+ 1.0.0" <<<"$out" && [ -f "$D/home/key.jks" ] && [ "$(stat -c %a "$D/home")" = 700 ] && grep -q -- "--stock .*/original-settings.apk --keystore $D/home/key.jks --ks-alias settingsplus --ks-pass file:$D/home/key.pass --app-id org.settingsplus.kd11cn" "$D/dev/build.args" && [ "$(cat "$D/dev/vc")" = 4000 ]'
 chk "permissions: allowed lines applied with app id, others skipped" '[ "$(wc -l < "$D/dev/granted")" = 4 ] && grep -q "whitelist +org.settingsplus.kd11cn" "$D/dev/granted" && grep -q "WRITE_SECURE_SETTINGS" "$D/dev/granted" && grep -q "x org.settingsplus.kd11cn/a.B" "$D/dev/granted" && grep -q "4 granted, 2 not granted" <<<"$out" && ! grep -q reboot "$D/dev/adb.log"'
