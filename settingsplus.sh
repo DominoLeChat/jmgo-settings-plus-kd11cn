@@ -185,11 +185,12 @@ if [ "$MODE" = check ]; then
   elif [ -n "$INSTALLED" ] && [ "$VC" = "$INSTALLED" ] && [ "$SRC" = release ]; then echo "already up to date"
   else echo "would ${INSTALLED:+back up settings, }install $VN and grant permissions"; fi
   exit 0; fi
-if [ -z "$APK" ]; then echo; echo "Already up to date ($VN)."; exit 0; fi
+SKIPINSTALL=0
+if [ -z "$APK" ]; then echo; echo "Already up to date ($VN): permissions are granted again below."; SKIPINSTALL=1; fi
 
 # ---- 3. back up, install -----------------------------------------------------------------------------------
 BK="" RESTORE_AFTER=""
-if [ -n "$INSTALLED" ]; then
+if [ "$SKIPINSTALL" = 0 ] && [ -n "$INSTALLED" ]; then
   say "back up your settings"; BK=$(backup); [ -n "$BK" ] && echo "saved: $BK"
   p=$("${ADB[@]}" shell pm path "$PKG" | tr -d '\r' | sed 's/^package://' | head -1)
   "${ADB[@]}" pull "$p" "$OUT/installed.apk" >/dev/null
@@ -203,8 +204,10 @@ if [ -n "$INSTALLED" ]; then
     "${ADB[@]}" uninstall "$PKG" >/dev/null; RESTORE_AFTER="$BK"
   fi
 fi
-say "install"; "${ADB[@]}" install -r "$APK" | tail -1
-NOW=$(installed_vc); [ "$NOW" = "$VC" ] || die "after installing, the projector reports version code '$NOW' instead of $VC"
+if [ "$SKIPINSTALL" = 0 ]; then
+  say "install"; "${ADB[@]}" install -r "$APK" | tail -1
+  NOW=$(installed_vc); [ "$NOW" = "$VC" ] || die "after installing, the projector reports version code '$NOW' instead of $VC"
+fi
 
 # ---- 4. permissions (one adb shell command per line of app/permissions.txt; {pkg} = app id) ----------------
 say "grant permissions"
