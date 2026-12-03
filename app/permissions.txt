@@ -11,6 +11,10 @@ pm grant {pkg} android.permission.WRITE_SECURE_SETTINGS
 appops set {pkg} SYSTEM_ALERT_WINDOW allow
 # Send from phone: received files are saved in Download/SettingsPlus.
 pm grant {pkg} android.permission.WRITE_EXTERNAL_STORAGE
+# In-app updates: allow Settings+ to install packages ("Install unknown apps"). Without it Android refuses the update.
+# The second line is the same switch by its number, for Android builds that do not know the name.
+appops set {pkg} REQUEST_INSTALL_PACKAGES allow
+appops set {pkg} 66 allow
 #
 # The Settings+ remote keys service (settings key opens Settings+) is turned on by settingsplus.sh itself, added to the
 # services already enabled (skip with --no-settings-key); Settings+ > Automation turns it off.

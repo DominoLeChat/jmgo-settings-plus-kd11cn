@@ -95,6 +95,8 @@ rm -rf "$D/rel"; mkrel 4001 1.0.1 stable; mkrel 4002 1.0.2-alpha.1 alpha
 reset; out=$(R); chk "release: fresh install of the stable channel, no build" '[ $? -eq 0 ] && grep -q "Done: Settings+ 1.0.1" <<<"$out" && [ ! -f "$D/dev/build.args" ] && [ "$(cat "$D/dev/vc")" = 4001 ] && grep -q "System > Updates" <<<"$out"'
 reset; out=$(R --alpha); chk "release: --alpha installs the alpha channel" 'grep -q "Done: Settings+ 1.0.2-alpha.1" <<<"$out" && [ "$(cat "$D/dev/vc")" = 4002 ]'
 reset 4001 proj; out=$(R); chk "release: already up to date, nothing installed" 'grep -q "Already up to date" <<<"$out" && [ "$(installs)" = 0 ]'
+reset 4001 proj; out=$(R); chk "release: up to date still grants the permissions (incl. install of packages)" 'grep -q "Done:" <<<"$out" && grep -q "granted" <<<"$out" && [ -s "$D/dev/granted" ]'
+grep -q "REQUEST_INSTALL_PACKAGES allow" "$ROOT/app/permissions.txt" && echo "PASS app/permissions.txt grants REQUEST_INSTALL_PACKAGES" || { echo "FAIL permissions.txt lacks REQUEST_INSTALL_PACKAGES"; FAILS=$((${FAILS:-0}+1)); }
 reset 4000 proj; out=$(R); chk "release: update in place with backup first" 'grep -q "Done:" <<<"$out" && ls "$D"/backups/settings-4000-*.properties >/dev/null 2>&1 && ! grep -q "^uninstall" "$D/dev/adb.log"'
 reset 4000 mine; out=$(echo no | R); chk "release over a personal build: asks before uninstalling" 'grep -q "ANOTHER key" <<<"$out" && grep -q "stopped" <<<"$out" && [ "$(installs)" = 0 ]'
 reset; sed -i 's/^sha256=.*/sha256='"$(printf '0%.0s' $(seq 64))"'/' "$D/rel/stable.properties"; out=$(R); chk "release: bad SHA-256 refused" 'grep -q "SHA-256 mismatch" <<<"$out" && [ "$(installs)" = 0 ]'
