@@ -55,7 +55,7 @@ jobs:
         run: |
           [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] || { echo "::error::signing secrets are missing"; exit 1; }
           umask 077; printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/key.p12"
-          app/build.sh --keystore "$RUNNER_TEMP/key.p12" --ks-alias settingsplus --ks-pass env:KS_PASS --out out
+          app/build.sh --keystore "$RUNNER_TEMP/key.p12" --ks-alias settingsplus --ks-pass env:KS_PASS --out "$GITHUB_WORKSPACE/out"
           rm -f "$RUNNER_TEMP/key.p12"
           ls out/SettingsPlus-*.apk
           for so in libsettingsplus_mouse.so libsettingsplus_audio.so; do
