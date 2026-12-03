@@ -44,6 +44,9 @@ public final class Keys {
     public static final int GET_HDR_STATUS = 0x3f9;                            // read with argument 1
     public static final int SET_COLOR_TEMP_AUTO = 0x29, GET_COLOR_TEMP_AUTO = 0x411;
 
+    // ---- TV settings: input source (vendor enum ordinal: 0 home/storage, 1 HDMI 1, 4 HDMI 2) ----
+    public static final int SET_INPUT_SOURCE = 0x2, GET_INPUT_SOURCE = 0x3ea, GET_INPUT_STATE = 0x415;
+
     // ---- TV settings: low latency / gaming ----
     public static final int GET_LOW_LATENCY_ACTIVE = 0x40f;
     public static final int AUTO_LOW_LATENCY_MODE = 0x540;    // 0 off, 1 game devices, 2 all HDMI
@@ -75,6 +78,8 @@ public final class Keys {
     public static final int DLP_AI_DBL = 0x380;                               // AI Dynamic Black Level 2.0
     public static final int DLP_GLOBAL_DIMMING = 0x381;
     public static final int DLP_CONTRAST_AUTO = 0x3b1;
+    public static final int DLP_LIGHT_MODE = 0x64;                            // brightness preset; -1 = manual level
+    public static final int DLP_LIGHT_LEVEL = 0x200;                          // manual brightness 0..100 (stock: 10 levels)
     public static final int DLP_EXTREME_MEMC = 0x3b3;
 
     // ---- Settings.System keys written by the firmware (read-only for us) ----
