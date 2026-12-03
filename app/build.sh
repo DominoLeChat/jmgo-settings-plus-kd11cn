@@ -8,7 +8,7 @@
 # When given, the build only checks that it is the projector's original settings app and records its version
 # in <out>/stock-info.txt. After installing, apply app/permissions.txt (one `adb shell` command per line).
 #
-# Needs: JDK 17 (javac), aapt2, an android.jar (API >= 23), a dexer (d8 from r8.jar, or dx), zipalign, apksigner.
+# Needs: JDK 17 (javac), aapt2, an android.jar (API >= 28; or set EXTRA_BOOTCLASSPATH), a dexer (d8 from r8.jar, or dx), zipalign, apksigner.
 # ./setup.sh installs them; on Debian/Ubuntu `apt install android-sdk-platform-23 dalvik-exchange aapt zipalign apksigner`
 # is enough. Signing: pass --keystore (release). Without it a local test key is created in app/keys/ (git-ignored)
 # and a warning is printed: an APK signed with another key cannot update yours without an uninstall.

@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <!-- Optional "foreground app" MQTT sensor; Android asks the user to grant it, nothing breaks without it -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
     <!-- UPDATE_MODULE_PERMISSIONS -->
 
     <uses-feature android:name="android.software.leanback" android:required="false"/>
@@ -35,6 +38,7 @@
         </activity>
 
         <service android:name=".feature.BackgroundService" android:exported="false"/>
+        <service android:name=".extra.WirelessAdbService" android:exported="false"/>
 
         <receiver android:name=".feature.BootReceiver" android:exported="true">
             <intent-filter>

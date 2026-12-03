@@ -348,6 +348,8 @@ public final class Catalog {
         p.add(slider("bass", "Bass", Backends.tv(Keys.SET_BASS, Keys.GET_BASS), 0, 100).profile());
         p.add(slider("treble", "Treble", Backends.tv(Keys.SET_TREBLE, Keys.GET_TREBLE), 0, 100).profile());
         p.add(slider("balance", "Balance", Backends.tv(Keys.SET_BALANCE, Keys.GET_BALANCE), 0, 100).profile());
+        p.add(org.settingsplus.extra.FineVolume.item());
+        p.add(link("equalizer", org.settingsplus.extra.Equalizer.page()));
         p.add(action("android_sound", "Android sound settings", openIntent(new Intent(Settings.ACTION_SOUND_SETTINGS))));
         return p;
     }
@@ -388,6 +390,8 @@ public final class Catalog {
                 return start(c, i, "The update module is not included in this build.");
             }
         }));
+        p.add(link("screensaver", org.settingsplus.extra.Screensaver.page()));
+        p.add(link("wireless_adb", org.settingsplus.extra.WirelessAdb.page()));
         p.add(action("wifi", "Wi-Fi", openIntent(new Intent(Settings.ACTION_WIFI_SETTINGS))));
         p.add(action("bluetooth", "Bluetooth", openIntent(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))));
         p.add(action("datetime", "Date & time", openIntent(new Intent(Settings.ACTION_DATE_SETTINGS))));

@@ -66,7 +66,9 @@ supports it but the app does not show it, *No*). **Settings+** = *Yes* (compiled
 | Feature | Original app | Settings+ |
 |---|---|---|
 | Sound mode, surround, bass, treble, balance | Yes | Yes |
-| Output device, volume | Yes | Opens Android sound settings |
+| Output device | Yes | Opens Android sound settings |
+| Fine volume: 100 steps instead of 25 (projector speakers) | No | Yes, off by default |
+| 5-band equalizer with up to 24 named profiles | No | Yes, off by default |
 
 ## Automation and system
 
@@ -77,6 +79,8 @@ supports it but the app does not show it, *No*). **Settings+** = *Yes* (compiled
 | Save / restore picture and light settings | No | Yes |
 | Updates and settings backup | No | Yes (`modules/update`) |
 | About (model, firmware, light engine version) | Yes | Yes |
+| Screensaver: on/off, choice, delay, sleep timer | Partly | Yes |
+| Wireless ADB on a fixed port (5558) | No | Yes, off by default |
 | Projection: keystone, focus, zoom, gimbal, AI positioning | Yes | Opens original |
 | Wi-Fi, Bluetooth, date, language, apps, general, power | Yes | Opens original / Android |
 | Fan, high altitude, laser, thermal protection | Yes | Never (left to the original app) |
@@ -88,9 +92,10 @@ only exist as code we cannot redistribute; each one needs a clean rewrite first.
 
 | Feature | Status |
 |---|---|
-| Region Guard | Not yet; waiting for the maintainer's go (project rule) |
-| Weather (Open-Meteo, city keyboard) | Not yet |
-| Air mouse, quick actions, recent apps, fine volume steps, sound EQ and profiles | Not yet |
-| Screensaver, video dimmer, phone transfer, dashboard, wireless ADB | Not yet |
-| Laser idle timer, temperature monitor and alerts | Never (laser and thermal) |
+| Region Guard | Not yet (in progress, approved by the maintainer) |
+| Weather (Open-Meteo, city keyboard) | Not yet (in progress) |
+| Air mouse, quick actions, recent apps | Not yet (in progress) |
+| Video dimmer, phone transfer, dashboard, night sound mode | Not yet (in progress) |
+| Laser idle timer | Dropped (maintainer's choice) |
+| Temperature monitor and alerts (read only) | Not yet (in progress) |
 | Diagnostics upload | Never (sent data to a fixed server) |
