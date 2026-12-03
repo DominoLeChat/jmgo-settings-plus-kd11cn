@@ -1,4 +1,4 @@
-# Builds, signs and publishes Settings+ when app/VERSION changes on main (or a version tag is pushed).
+# Builds, signs and publishes Settings+ when app/VERSION changes on main (or a version tag is pushed, or it is started by hand).
 # The tag is "v" + the version name in app/VERSION; if that release already exists, the run does nothing.
 #   X.Y.Z          -> stable release v X.Y.Z; the stable AND alpha channels point to it
 #   X.Y.Z-alpha.N  -> pre-release;           only the alpha channel points to it
@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths: ['app/VERSION', '.github/workflows/release.yml']
     tags: ['v*']
+  workflow_dispatch:   # manual re-run on the current main (Actions > release > Run workflow)
 permissions:
   contents: write
 concurrency: release
