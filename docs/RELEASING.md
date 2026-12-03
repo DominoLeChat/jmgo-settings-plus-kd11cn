@@ -2,27 +2,12 @@
 
 There are two kinds of release. Do not mix them.
 
-## A. Source release of the patch-based build (L-series)
+Two release lines, both built, signed and published by GitHub Actions with the same project key. Nobody handles an APK by hand.
 
-A release is **source only**. Never attach an APK: the patch-based build is a derivative of proprietary software and is signed with a personal key.
+* **Stand-alone app** (`app/VERSION`, `release.yml`, tags `vX.Y.Z[-alpha.N]`, channel files `stable|alpha.properties`).
+* **L11 line** (`l11/VERSION`, `release-l11.yml`, tags `vX.Y.Z-l11-…`, channel files `l11-stable|l11-alpha.properties`): the patched original settings app, built from the pre-release `l11-inputs` (see `l11/README.md`); the release also carries `install-l11.sh`. A name containing `alpha` goes to the alpha channel only.
 
-1. Run the audit greps from `CLAUDE.md` and the maintainer's manual list; make sure `git ls-files` shows no APK/key/log.
-2. Update `CHANGELOG.md` and bump `VC`/`VN` defaults in `apply.sh` (versionCode strictly higher).
-3. `git tag -s vX.Y -m "vX.Y"` (or `git tag -a`), then `git push origin main --tags`.
-4. Build the source archive and hash it:
-   ```
-   git archive --format=tar.gz --prefix=jmgo-settings-plus-kd11cn-vX.Y/ -o /tmp/jmgo-settings-plus-kd11cn-vX.Y.tar.gz vX.Y
-   sha256sum /tmp/jmgo-settings-plus-kd11cn-vX.Y.tar.gz
-   ```
-5. Fill `RELEASE_TEMPLATE.md` (notes + SHA-256) into a file, e.g. `/tmp/notes.md`, then:
-   ```
-   gh release create vX.Y /tmp/jmgo-settings-plus-kd11cn-vX.Y.tar.gz \
-       --title "vX.Y — <title>" --notes-file /tmp/notes.md --draft
-   ```
-   Review the draft on GitHub, then publish it (`gh release edit vX.Y --draft=false`). Do **not** pass any `.apk`.
-6. Verify the download hash matches the notes.
-
-## B. Release of the Settings+ app (APK, stable or alpha)
+## Stand-alone app: details
 
 Releases are built, signed and published by GitHub Actions (`.github/workflows/release.yml`) as soon as a change of `app/VERSION` reaches `main`. Pushing a tag `vX.Y.Z[-alpha.N]` also works. Nobody handles the APK by hand.
 

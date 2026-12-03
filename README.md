@@ -38,7 +38,7 @@ Besides the stand-alone app above, this repository can install **Settings+ L11**
 * **Ready-made APK, one command:** download `install-l11.sh` from the [latest L11 release](../../releases) (names start with `v…-l11-`) and run `bash install-l11.sh 192.168.x.y` (add `--alpha` for test releases). From a clone, the same is `./settingsplus.sh 192.168.x.y --l11`. It checks model and firmware, installs the signed APK and grants every permission, including *install unknown apps* so that the in-app updater works.
 * **Build it yourself from your own projector:** `./settingsplus.sh 192.168.x.y --l11 --build`. The script copies the original settings app from the projector, checks it is the supported version (SHA-256), downloads the build inputs, applies the delta and patches, **checks that the result is identical, file by file, to the tested L11**, signs it with a personal key (`~/.settingsplus/`) and installs it. About 2 minutes after the one-time tool setup (JDK 17 is installed by `./setup.sh`). A build signed with your own key cannot take in-app updates from the releases.
 * **Updates and backup:** the L11 build adds an "Updates & backup" icon (stable or alpha channel, settings saved before each update) and `settingsplus.sh --l11 --backup / --restore` on the computer.
-* Supported: model KD11CN, firmware 1.1.52.6, original settings app 8.1.1158 only. Details of the build: [l11/](l11/) and [docs/PATCH-BUILD.md](docs/PATCH-BUILD.md).
+* Supported: model KD11CN, firmware 1.1.52.6, original settings app 8.1.1158 only. Details of the build: [l11/README.md](l11/README.md).
 
 ## What you need
 
@@ -100,7 +100,6 @@ Uninstall **Settings+** from the projector's app settings, or run `adb uninstall
 
 * App source and build: `app/`, plus the device interface notes in [docs/DEVICE_INTERFACE.md](docs/DEVICE_INTERFACE.md). `./settingsplus.sh <IP> --build` builds from your folder and signs with a personal key in `~/.settingsplus/` (such a build cannot take in-app updates from the official releases).
 * Update and backup module: [modules/update/README.md](modules/update/README.md). Releases: [docs/RELEASING.md](docs/RELEASING.md).
-* The earlier patch-based build (L-series, kept for reference): [docs/PATCH-BUILD.md](docs/PATCH-BUILD.md).
 
 ## Credits and sources
 

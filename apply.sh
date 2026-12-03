@@ -6,7 +6,7 @@
 #
 #  --from-tree   (private workbench) start from an already prepared decoded tree instead of --base
 #  --base        the base APK you supply; its SHA-256 is checked (see BASE_SHA256 below)
-#  --overlay     optional private directory with files ported from the vendor app (see docs/BUILD.md);
+#  --overlay     optional private directory with files ported from the vendor app;
 #                without it the iris/aperture feature set is NOT built and the result is untested
 #  --frameworks  directory holding the device framework-res as apktool "1.apk" (optional, passed to --frame-path)
 #  --tree-only   stop after patching the decoded tree (used to verify reproducibility)

@@ -35,4 +35,8 @@ Earlier line (firmware 1.1.31.25, 1.18 base, not covered by this repo's patches)
 * `settingsplus.sh`: first installation from a computer (latest stable release by default, `--alpha`, `--check`, `--backup`, `--restore`, `--build` for a personal build). Evidence: fake-device tests; to test on the device.
 
 Static checks on L11 (vs. base): link errors 113 / 0 new, type errors 160 / 0 new, manifest 36 components / 0 missing, permissions identical, switch tables 65 / 0 defects, resources 2 and assets 2 pre-existing.
-Reproducibility of L11 from this repo: see `docs/BUILD.md`.
+Reproducibility of L11 from this repo: see `l11/README.md`.
+
+## L11 line (patched original settings app)
+* 1.0.0-l11-alpha.1 (3870): L11 rebuilt 1:1 from the projector's own settings app (checkpoints), plus the in-app updater and backup.
+* 1.0.0-l11-alpha.2 (3871): the installer turns on L11's own settings-key accessibility service (`com.jmgo.setting.recovery.SettingsButtonAccessibilityService`) so the remote's settings key works right after install; obsolete files of the earlier approaches removed.
