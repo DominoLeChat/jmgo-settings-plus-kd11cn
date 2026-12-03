@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # Builds the Settings+ APK from source. No Gradle, no vendor files, no network.
 #
-#   ./app/build.sh [--out DIR] [--app-id ID] [--keystore FILE --ks-alias NAME] [--no-update-module]
+#   ./app/build.sh [--out DIR] [--app-id ID] [--keystore FILE --ks-alias NAME [--ks-pass env:VAR|file:PATH]]
+#                  [--stock ORIGINAL_SETTINGS.apk] [--no-update-module]
+#
+# --stock is optional: the app contains no vendor file and needs nothing from the original settings APK.
+# When given, the build only checks that it is the projector's original settings app and records its version
+# in <out>/stock-info.txt. After installing, apply app/permissions.txt (one `adb shell` command per line).
 #
 # Needs: JDK 17 (javac), aapt2, an android.jar (API >= 23), a dexer (d8 from r8.jar, or dx), zipalign, apksigner.
 # ./setup.sh installs them; on Debian/Ubuntu `apt install android-sdk-platform-23 dalvik-exchange aapt zipalign apksigner`
@@ -10,15 +15,17 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
-OUT="$ROOT/out"; APP_ID="org.settingsplus.kd11cn"; KEYSTORE=""; KS_ALIAS="settingsplus"; UPDATE_MODULE=1
+OUT="$ROOT/out"; APP_ID="org.settingsplus.kd11cn"; KEYSTORE=""; KS_ALIAS="settingsplus"; UPDATE_MODULE=1; STOCK=""; KS_PASS_ARG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) OUT="$2"; shift 2;;
     --app-id) APP_ID="$2"; shift 2;;
     --keystore) KEYSTORE="$2"; shift 2;;
     --ks-alias) KS_ALIAS="$2"; shift 2;;
+    --ks-pass) KS_PASS_ARG="$2"; shift 2;;
+    --stock) STOCK="$2"; shift 2;;
     --no-update-module) UPDATE_MODULE=0; shift;;
-    -h|--help) sed -n '2,10p' "$0"; exit 0;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0;;
     *) echo "unknown option $1" >&2; exit 2;;
   esac
 done
@@ -34,6 +41,19 @@ R8_JAR="$(find_first "${R8_JAR:-}" "$ROOT/tools/r8-8.0.40.jar" || true)"
 DX="$(find_first "$(command -v dx || true)" /usr/lib/android-sdk/build-tools/*/dx "$(command -v dalvik-exchange || true)" || true)"
 ZIPALIGN="$(command -v zipalign)"; APKSIGNER="$(command -v apksigner)"
 echo "javac:   $JAVAC"; echo "android: $ANDROID_JAR"; echo "aapt2:   $AAPT2"; echo "dexer:   ${R8_JAR:-$DX}"
+
+# ---- optional: identify the original settings APK (nothing is copied from it) ---------------------------
+if [ -n "$STOCK" ]; then
+  [ -f "$STOCK" ] || { echo "--stock: file not found: $STOCK" >&2; exit 1; }
+  BADGE="$("$AAPT2" dump badging "$STOCK" 2>/dev/null | head -1 || true)"
+  case "$BADGE" in
+    *"name='com.jmgo.setting.x'"*) ;;
+    *) echo "--stock: not the original JMGO settings app (com.jmgo.setting.x): $STOCK" >&2; exit 1;;
+  esac
+  mkdir -p "$OUT"
+  { echo "$BADGE"; echo "sha256=$(sha256sum "$STOCK" | cut -d' ' -f1)"; } > "$OUT/stock-info.txt"
+  echo "stock:   $(echo "$BADGE" | grep -o "versionName='[^']*'")"
+fi
 
 # ---- work dir (must allow exec: aapt2 extracts nothing, but keep it out of /tmp anyway) ---------------
 W="$OUT/build"; rm -rf "$W"; mkdir -p "$W/res" "$W/gen" "$W/classes" "$W/dex"
@@ -96,7 +116,7 @@ if [ -z "$KEYSTORE" ]; then
   echo "WARNING: signed with the local TEST key app/keys/local-test.jks (not for publishing)."
   KS_PASS="file:$HERE/keys/local-test.pass"
 else
-  KS_PASS="${KS_PASS:-stdin}"
+  KS_PASS="${KS_PASS_ARG:-stdin}"
 fi
 APK="$OUT/SettingsPlus-$VERSION_NAME.apk"
 "$APKSIGNER" sign --ks "$KEYSTORE" --ks-key-alias "$KS_ALIAS" --ks-pass "$KS_PASS" --out "$APK" "$W/aligned.apk"
