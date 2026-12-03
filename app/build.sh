@@ -143,11 +143,11 @@ if [ -z "$KEYSTORE" ]; then
       -storepass:file "$HERE/keys/local-test.pass" -keypass:file "$HERE/keys/local-test.pass" -dname "CN=SettingsPlus local test" >/dev/null
   fi
   echo "WARNING: signed with the local TEST key app/keys/local-test.jks (not for publishing)."
-  KS_PASS="file:$HERE/keys/local-test.pass"
+  SIGN_PASS="file:$HERE/keys/local-test.pass"
 else
-  KS_PASS="${KS_PASS_ARG:-stdin}"
+  SIGN_PASS="${KS_PASS_ARG:-stdin}"
 fi
 APK="$OUT/SettingsPlus-$VERSION_NAME.apk"
-"$APKSIGNER" sign --ks "$KEYSTORE" --ks-key-alias "$KS_ALIAS" --ks-pass "$KS_PASS" --out "$APK" "$W/aligned.apk"
+"$APKSIGNER" sign --ks "$KEYSTORE" --ks-key-alias "$KS_ALIAS" --ks-pass "$SIGN_PASS" --out "$APK" "$W/aligned.apk"
 "$APKSIGNER" verify "$APK"
 echo "OK: $APK ($APP_ID, version $VERSION_NAME / $VERSION_CODE)"
