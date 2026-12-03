@@ -1,0 +1,37 @@
+import org.settingsplus.core.Item;
+import org.settingsplus.hw.Device;
+import org.settingsplus.hw.Middleware;
+
+/** Plain-JVM checks of the pure logic (no device needed). Run with app/test/run_tests.sh. */
+public class LogicTest {
+    static int fails;
+    static void check(boolean ok, String what) { System.out.println((ok ? "PASS " : "FAIL ") + what); if (!ok) fails++; }
+
+    public static void main(String[] a) {
+        check(Device.compareVersions("1.1.52.6", "1.1.52.6") == 0, "firmware equal");
+        check(Device.compareVersions("1.1.53.0", "1.1.52.6") > 0, "firmware newer");
+        check(Device.compareVersions("1.1.31.25", "1.1.52.6") < 0, "firmware older");
+        check(Device.compareVersions("1.1.52", "1.1.52.6") < 0, "missing part counts as 0");
+        check(Device.compareVersions("1.1.52.6-beta", "1.1.52.6") == 0, "suffix ignored");
+
+        Item t = new Item("t", Item.Type.TOGGLE, "T");
+        check(t.next(0, 1) == 1 && t.next(1, -1) == 0, "toggle flips both ways");
+        check(t.label(1).equals("On") && t.label(Middleware.UNAVAILABLE).equals("—"), "toggle labels");
+
+        Item c = new Item("c", Item.Type.CHOICE, "C");
+        c.values = new int[]{3, 1, 2}; c.labels = new String[]{"Off", "Medium", "High"};
+        check(c.next(3, 1) == 1 && c.next(1, 1) == 2 && c.next(2, 1) == 2, "choice moves right and stops at the end");
+        check(c.next(3, -1) == 3, "choice stops at the start");
+        check(c.next(99, 1) == 3, "unknown value jumps to the first choice");
+        check(c.label(2).equals("High") && c.label(7).startsWith("Other"), "choice labels");
+
+        Item s = new Item("s", Item.Type.SLIDER, "S");
+        s.min = 4000; s.max = 19000; s.step = 100; s.unit(" K");
+        check(s.next(18950, 1) == 19000 && s.next(4000, -1) == 4000, "slider clamps to its range");
+        check(s.next(6500, 1) == 6600, "slider step");
+        check(s.label(6500).equals("6500 K"), "slider label with unit");
+
+        System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
+        System.exit(fails == 0 ? 0 : 1);
+    }
+}

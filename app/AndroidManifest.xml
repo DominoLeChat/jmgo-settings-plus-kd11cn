@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings+ for JMGO KD11CN. The applicationId is chosen at build time (build.sh, option app-id); Java code lives in org.settingsplus. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.settingsplus">
+
+    <!-- MQTT and updates -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <!-- AutoRestore / MQTT after boot, only if enabled -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <!-- Optional "foreground app" MQTT sensor; Android asks the user to grant it, nothing breaks without it -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+    <!-- UPDATE_MODULE_PERMISSIONS -->
+
+    <uses-feature android:name="android.software.leanback" android:required="false"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+
+    <application
+        android:name=".App"
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_launcher"
+        android:banner="@drawable/banner"
+        android:theme="@style/AppTheme"
+        android:allowBackup="false"
+        android:supportsRtl="false">
+
+        <activity android:name=".ui.MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="locale|keyboard|keyboardHidden|navigation|screenSize|orientation">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <service android:name=".feature.BackgroundService" android:exported="false"/>
+
+        <receiver android:name=".feature.BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+
+        <service android:name=".key.SettingsKeyService" android:exported="true"
+            android:label="@string/settings_key_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService"/>
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/settings_key_service"/>
+        </service>
+
+        <!-- UPDATE_MODULE_COMPONENTS -->
+    </application>
+</manifest>

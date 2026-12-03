@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Own artwork: a projector lens with a plus sign. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#FF0F1419" android:pathData="M16,8h64a8,8 0 0 1 8,8v64a8,8 0 0 1 -8,8h-64a8,8 0 0 1 -8,-8v-64a8,8 0 0 1 8,-8z"/>
+    <path android:fillColor="#FF4FC3F7" android:pathData="M48,22a26,26 0 1 1 0,52a26,26 0 1 1 0,-52z"/>
+    <path android:fillColor="#FF0F1419" android:pathData="M48,30a18,18 0 1 1 0,36a18,18 0 1 1 0,-36z"/>
+    <path android:fillColor="#FFECEFF1" android:pathData="M45,38h6v7h7v6h-7v7h-6v-7h-7v-6h7z"/>
+</vector>

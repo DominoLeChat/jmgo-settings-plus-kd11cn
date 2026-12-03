@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# JVM tests of the app: pure logic + the MQTT client against a local Python broker (127.0.0.1 only).
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"; APP="$(cd "$HERE/.." && pwd)"; ROOT="$(cd "$APP/.." && pwd)"
+O="$APP/../out/test"; rm -rf "$O"; mkdir -p "$O"
+AJ=""; for f in "${ANDROID_JAR:-}" "$ROOT/tools/android-34.jar" /usr/lib/android-sdk/platforms/android-*/android.jar; do [ -n "$f" ] && [ -f "$f" ] && { AJ="$f"; break; }; done
+[ -n "$AJ" ] || { echo "android.jar not found (set ANDROID_JAR)" >&2; exit 1; }
+# logic (Device, Item only need android.jar stubs at compile time)
+javac -nowarn -encoding UTF-8 -cp "$AJ" -d "$O/logic" "$APP/src/org/settingsplus/hw/Device.java" "$APP/src/org/settingsplus/hw/Middleware.java" \
+  "$APP/src/org/settingsplus/core/Item.java" "$APP/src/org/settingsplus/core/Page.java" "$HERE/LogicTest.java"
+java -cp "$O/logic:$AJ" LogicTest
+# MQTT client (same test as the original module, run against this app's copy of the client)
+mkdir -p "$O/mqtt"
+sed 's/^package com.jmgo.setting.mqtt;/package org.settingsplus.mqtt;/' "$ROOT/test/ClientTest.java" > "$O/mqtt/ClientTest.java"
+javac -nowarn -d "$O/mqtt" "$APP/src/org/settingsplus/mqtt/MqttClient.java" "$O/mqtt/ClientTest.java"
+echo run > "$O/broker.log.ctl"
+python3 "$ROOT/test/broker.py" 18831 "$O/broker.log" --auth & BP=$!
+sleep 1
+set +e; java -cp "$O/mqtt" org.settingsplus.mqtt.ClientTest 18831 | tee "$O/mqtt.out"; set -e
+echo stop > "$O/broker.log.ctl"; wait $BP || true
+grep -q "ALL PASS" "$O/mqtt.out" && echo "MQTT client: ALL PASS" || { echo "MQTT client: FAILED"; exit 1; }
