@@ -96,7 +96,7 @@ reset; out=$(R); chk "release: fresh install of the stable channel, no build" '[
 reset; out=$(R --alpha); chk "release: --alpha installs the alpha channel" 'grep -q "Done: Settings+ 1.0.2-alpha.1" <<<"$out" && [ "$(cat "$D/dev/vc")" = 4002 ]'
 # ---- --l11: the patched original settings app, channel files prefixed l11-
 export FAKE_PKG=com.jmgo.setting.clone; rm -rf "$D/rel"; mkrel 3871 1.0.0-l11-alpha.2 alpha; mv "$D/rel/alpha.properties" "$D/rel/l11-alpha.properties"; unset FAKE_PKG
-reset; out=$(R --l11 --alpha); chk "--l11: installs the L11 channel and grants its permissions (incl. install of packages)" 'grep -q "Done: Settings+ 1.0.0-l11-alpha.2" <<<"$out" && [ "$(cat "$D/dev/vc")" = 3871 ] && grep -q "appops set com.jmgo.setting.clone" <<<"$(cat "$D/dev/adb.log")" && grep -q "REQUEST_INSTALL_PACKAGES" "$D/dev/adb.log" && ! grep -q "enabled_accessibility_services" "$D/dev/adb.log"'
+reset; out=$(R --l11 --alpha); chk "--l11: installs the L11 channel and grants its permissions (incl. install of packages)" 'grep -q "Done: Settings+ 1.0.0-l11-alpha.2" <<<"$out" && [ "$(cat "$D/dev/vc")" = 3871 ] && grep -q "appops set com.jmgo.setting.clone" <<<"$(cat "$D/dev/adb.log")" && grep -q "REQUEST_INSTALL_PACKAGES" "$D/dev/adb.log" && grep -q "com.jmgo.setting.clone/com.jmgo.setting.recovery.SettingsButtonAccessibilityService" "$D/dev/a11yput"'
 rm -rf "$D/rel"; mkrel 4001 1.0.1 stable; mkrel 4002 1.0.2-alpha.1 alpha
 reset 4001 proj; out=$(R); chk "release: already up to date, nothing installed" 'grep -q "Already up to date" <<<"$out" && [ "$(installs)" = 0 ]'
 reset 4001 proj; out=$(R); chk "release: up to date still grants the permissions (incl. install of packages)" 'grep -q "Done:" <<<"$out" && grep -q "granted" <<<"$out" && [ -s "$D/dev/granted" ]'

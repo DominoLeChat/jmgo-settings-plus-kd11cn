@@ -18,7 +18,7 @@
 #
 # Every install: checks model and firmware, verifies the APK (size, SHA-256, signing key), backs up the settings if
 # Settings+ is already installed, installs it next to the original settings app (which stays untouched) and grants
-# the permissions listed in app/permissions.txt, then turns on the Settings+ remote keys service so that the remote's
+# the permissions listed in app/permissions.txt, then turns on the remote keys service (L11: its own SettingsButtonAccessibilityService) so that the remote's
 # settings key opens Settings+ (other accessibility services are kept).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -46,7 +46,7 @@ while [ $# -gt 0 ]; do case "$1" in
   --force-firmware) FORCEFW=1; shift;; --no-settings-key) KEYSVC=0; shift;; --l11) L11=1; shift;; --fetched) FETCHED=1; shift;; *) echo "unknown option $1" >&2; usage;; esac; done
 
 if [ "$L11" = 1 ]; then   # the patched ORIGINAL settings app (identical to the tested L11) instead of the stand-alone app
-  PKG=com.jmgo.setting.clone; CHPFX=l11-; KEYSVC=0; RCV="$PKG/com.jmgo.setting.update.UpdateCommandReceiver"; EXT="/sdcard/Android/data/$PKG/files/backups"; fi
+  PKG=com.jmgo.setting.clone; CHPFX=l11-; KEYSVC_CLASS=com.jmgo.setting.recovery.SettingsButtonAccessibilityService; RCV="$PKG/com.jmgo.setting.update.UpdateCommandReceiver"; EXT="/sdcard/Android/data/$PKG/files/backups"; fi
 
 say(){ printf '\n== %s\n' "$*"; }; die(){ echo "ERROR: $*" >&2; exit 1; }
 sha256(){ if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
@@ -244,7 +244,7 @@ echo "$ok granted, $bad not granted"
 
 # ---- 5. settings key: the remote keys accessibility service, added to the ones already enabled ----------------
 enable_key_service(){
-  local svc="$PKG/org.settingsplus.key.SettingsKeyService" cur new
+  local svc="$PKG/${KEYSVC_CLASS:-org.settingsplus.key.SettingsKeyService}" cur new
   cur=$("${ADB[@]}" shell "settings get secure enabled_accessibility_services" </dev/null | tr -d '\r' || true)
   [ "$cur" = null ] && cur=""
   case ":$cur:" in *":$svc:"*|*":$PKG/.key.SettingsKeyService:"*) echo "already on"; return 0;; esac

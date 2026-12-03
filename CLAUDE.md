@@ -59,4 +59,4 @@ git log --all -p | grep -nIiE 'password|testpass|\.jks|BEGIN (RSA|PRIVATE)'   # 
 Also check `AUDIT.md` (maintainer's workspace) for the manual items.
 
 ## Commits
-Small, one logical change, message says what and why; no personal identifiers. Releases: `RELEASE_TEMPLATE.md`; never attach an APK.
+Small, one logical change, message says what and why; no personal identifiers. Releases are built and published by `.github/workflows/release*.yml` (see `docs/RELEASING.md`).
