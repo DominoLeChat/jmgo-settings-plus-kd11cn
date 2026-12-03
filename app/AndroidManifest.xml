@@ -14,6 +14,7 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <!-- UPDATE_MODULE_PERMISSIONS -->
 
     <uses-feature android:name="android.software.leanback" android:required="false"/>
@@ -39,6 +40,9 @@
 
         <service android:name=".feature.BackgroundService" android:exported="false"/>
         <service android:name=".extra.WirelessAdbService" android:exported="false"/>
+        <service android:name=".extra.VideoDimmer" android:exported="false"/>
+        <activity android:name=".extra.RecentAppsActivity" android:exported="false" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.NoActionBar.TranslucentDecor"/>
 
         <receiver android:name=".feature.BootReceiver" android:exported="true">
             <intent-filter>

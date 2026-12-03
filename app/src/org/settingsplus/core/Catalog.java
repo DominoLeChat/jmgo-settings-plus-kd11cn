@@ -239,6 +239,11 @@ public final class Catalog {
                         : "Deeper blacks in dark scenes";
                 }
             }).profile());
+        p.add(slider("brightness_level", "Brightness", new Item.Backend() {
+            public int read(Context c) { return org.settingsplus.extra.Light.brightnessLevel() < 0 ? Middleware.UNAVAILABLE : org.settingsplus.extra.Light.brightnessLevel(); }
+            public boolean write(Context c, int v) { return org.settingsplus.extra.Light.setBrightnessLevel(v); }
+        }, 1, 10).summary("Light output, as in the original settings (sets the brightness preset to manual)").profile());
+        p.add(org.settingsplus.extra.VideoDimmer.item());
         p.add(toggle("dynamic_iris", "Dynamic iris", Backends.dlp(Keys.DLP_DYNAMIC_IRIS))
             .guard(new Item.Guard() {
                 public String check(Context c, int v) {
@@ -390,6 +395,11 @@ public final class Catalog {
                 return start(c, i, "The update module is not included in this build.");
             }
         }));
+        p.add(link("remote_keys", org.settingsplus.extra.RemoteKeys.page()));
+        p.add(action("recent_apps", "Recent apps", new Item.Action() {
+            public String run(Context c) { org.settingsplus.extra.RecentApps.open(c); return null; }
+        }));
+        p.add(link("weather", org.settingsplus.extra.Weather.page()));
         p.add(link("screensaver", org.settingsplus.extra.Screensaver.page()));
         p.add(link("wireless_adb", org.settingsplus.extra.WirelessAdb.page()));
         p.add(action("wifi", "Wi-Fi", openIntent(new Intent(Settings.ACTION_WIFI_SETTINGS))));

@@ -10,6 +10,14 @@ javac -nowarn -encoding UTF-8 -cp "$AJ" -d "$O/logic" "$APP/src/org/settingsplus
   "$APP/src/org/settingsplus/core/Item.java" "$APP/src/org/settingsplus/core/Page.java" "$APP/src/org/settingsplus/core/Backends.java" \
   "$APP/src/org/settingsplus/extra/VolumeSteps.java" "$APP/src/org/settingsplus/extra/EqProfiles.java" "$HERE/LogicTest.java"
 java -cp "$O/logic:$AJ" LogicTest
+# extras (pure helpers), against the classes of the last app/build.sh run
+CLS="$APP/../out/build/classes"
+if [ -d "$CLS/org/settingsplus/extra" ]; then
+  javac -nowarn -encoding UTF-8 -cp "$CLS:$AJ" -d "$O/extras" "$HERE/ExtrasTest.java"
+  java -cp "$O/extras:$CLS:${EXTRA_BOOTCLASSPATH:+$EXTRA_BOOTCLASSPATH:}$AJ" ExtrasTest
+else
+  echo "SKIP extras test (run app/build.sh first)"
+fi
 # MQTT client (same test as the original module, run against this app's copy of the client)
 mkdir -p "$O/mqtt"
 sed 's/^package com.jmgo.setting.mqtt;/package org.settingsplus.mqtt;/' "$ROOT/test/ClientTest.java" > "$O/mqtt/ClientTest.java"
