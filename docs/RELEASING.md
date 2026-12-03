@@ -48,4 +48,6 @@ Releases are built, signed and published by GitHub Actions (`.github/workflows/r
 4. The workflow builds the app with `UpdateConfig.REPO` set to this repository and signs it with the project key. It then publishes the release with the APK and rewrites `stable.properties` / `alpha.properties` in the `channels` pre-release. Do not delete that pre-release.
 5. On the projector: *Check for updates* on the matching channel must offer the new version.
 
+If the first tagged build fails at the `aapt2 link` step, Ubuntu's aapt2 is too old for android-34: download a recent `com.android.tools.build:aapt2:<ver>:linux` from Google Maven in the workflow, pin its SHA-256, and pass `AAPT2=<path>` to `app/build.sh`. Use an alpha tag for the first run.
+
 Rollback of a bad release: publish a fixed version with a **higher** versionCode. Android refuses downgrades in place.

@@ -50,7 +50,7 @@ The script checks the model and firmware, then downloads the latest **stable** r
 * `./settingsplus.sh 192.168.x.y --alpha` installs the latest test (alpha) version instead.
 * `./settingsplus.sh 192.168.x.y --check` only shows what would happen.
 
-Without a computer, you can also copy `SettingsPlus-<version>.apk` from [Releases](../../releases) to a USB stick and open it with the projector's file manager. Some optional features (MQTT "current app" sensor, staying active in standby) then lack the permissions the script grants.
+Without a computer, you can also copy `SettingsPlus-<version>.apk` from [Releases](../../releases) to a USB stick and open it with the projector's file manager. Features that need permissions only adb can grant (screensaver, wireless ADB toggle, fine volume, equalizer, MQTT "current app" sensor, staying active in standby) then show "permission missing" until you run `./settingsplus.sh` once. In-app updates keep permissions already granted.
 
 ## Updating (from the projector)
 
