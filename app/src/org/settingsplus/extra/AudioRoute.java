@@ -18,10 +18,11 @@ public final class AudioRoute {
         final Context app = c.getApplicationContext();
         Equalizer.apply(app);
         NightSound.apply(app);
+        VoiceSound.reapply(app);
         if (callback != null || Build.VERSION.SDK_INT < 23) return;
         AudioDeviceCallback cb = new AudioDeviceCallback() {
-            @Override public void onAudioDevicesAdded(AudioDeviceInfo[] d) { Equalizer.apply(app); NightSound.apply(app); }
-            @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] d) { Equalizer.apply(app); NightSound.apply(app); }
+            @Override public void onAudioDevicesAdded(AudioDeviceInfo[] d) { Equalizer.apply(app); NightSound.apply(app); VoiceSound.reapply(app); }
+            @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] d) { Equalizer.apply(app); NightSound.apply(app); VoiceSound.reapply(app); }
         };
         ((AudioManager) app.getSystemService(Context.AUDIO_SERVICE)).registerAudioDeviceCallback(cb, new Handler(Looper.getMainLooper()));
         callback = cb;

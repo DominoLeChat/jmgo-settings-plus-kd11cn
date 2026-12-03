@@ -115,6 +115,16 @@ if [ -n "$CLANG" ] && command -v ld.lld >/dev/null; then
     -fno-pic -nostdlib -static -fuse-ld=lld -Wl,--build-id=none -s \
     -o "$W/native/lib/arm64-v8a/libsettingsplus_mouse.so" "$HERE/native/mouse_helper.c"
   echo "native:  air-mouse helper built"
+  # Dialogue enhancer bridge (JNI, dynamic): linked against a stub libdl.so that only names dlopen/dlsym.
+  mkdir -p "$W/native/stub"
+  printf 'void *dlopen(const char *f, int m) { (void) f; (void) m; return 0; }\nvoid *dlsym(void *h, const char *n) { (void) h; (void) n; return 0; }\n' > "$W/native/stub/dl.c"
+  "$CLANG" --target=aarch64-linux-android -nostdlib -shared -fPIC -fuse-ld=lld -Wl,-soname,libdl.so \
+    -o "$W/native/stub/libdl.so" "$W/native/stub/dl.c"
+  "$CLANG" --target=aarch64-linux-android -std=c11 -Wall -Wextra -Werror -Os -ffreestanding -fno-builtin -fno-stack-protector \
+    -fPIC -nostdlib -shared -fuse-ld=lld -Wl,--build-id=none -Wl,-z,noexecstack -Wl,--no-undefined -s \
+    -Wl,-soname,libsettingsplus_audio.so -L"$W/native/stub" -ldl \
+    -o "$W/native/lib/arm64-v8a/libsettingsplus_audio.so" "$HERE/native/audio_bridge.c"
+  echo "native:  dialogue enhancer bridge built"
 else
   echo "WARNING: clang/ld.lld not found: air-mouse helper not built (the air mouse will draw its own pointer)."
 fi
