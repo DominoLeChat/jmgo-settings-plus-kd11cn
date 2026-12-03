@@ -29,6 +29,8 @@ Earlier line (firmware 1.1.31.25, 1.18 base, not covered by this repo's patches)
 * Public English `README.md`: Settings+ is described as a companion to the original Chinese system settings app. The technical README of the patch-based build moved to `docs/PATCH-BUILD.md`.
 * In-app updates without a computer, with **stable** and **alpha** channels (`modules/update/`). The app downloads the update, checks size, SHA-256, package, version and signer, backs up the settings and installs through Android's own confirmation. Settings backup and restore never include secrets. Evidence: JVM tests 33/33, Android classes type-checked against API 28; to test on the device.
 * `.github/workflows/release.yml` and `scripts/make_channel_file.sh`: pushing a tag `vX.Y.Z[-alpha.N]` builds, signs with the project key (repository secrets), publishes the release and updates the channel files. Not run yet: it needs the secrets.
+* 1.0.0-alpha.1 (4000): first signed release; its alpha channel file had `package=14` (the channel script read the wrong `name=` field from aapt) and is replaced by 1.0.0-alpha.2.
+* 1.0.0-alpha.2 (4001): same app; channel file fixed (`scripts/make_channel_file.sh` reads `package: name=` and checks it); `app/build.sh` no longer overwrites a caller's `KS_PASS`.
 * `settingsplus.sh`: first installation from a computer (latest stable release by default, `--alpha`, `--check`, `--backup`, `--restore`, `--build` for a personal build). Evidence: fake-device tests; to test on the device.
 
 Static checks on L11 (vs. base): link errors 113 / 0 new, type errors 160 / 0 new, manifest 36 components / 0 missing, permissions identical, switch tables 65 / 0 defects, resources 2 and assets 2 pre-existing.
