@@ -9,7 +9,7 @@
 #   extra option: --force-firmware (firmware other than 1.1.52.6, at your own risk)
 #
 # What it does: connects with adb, checks the model and firmware, copies the projector's ORIGINAL settings app
-# (it stays installed and untouched) to read the device files Settings+ needs, builds Settings+ on this computer,
+# (it stays installed and untouched) to check its version, builds Settings+ on this computer,
 # signs it with your personal key (~/.settingsplus/, created on first run: back it up), installs it next to the
 # original app and grants the permissions it needs. Nothing from the projector leaves this computer.
 set -euo pipefail
@@ -149,7 +149,7 @@ NOW=$(installed_vc); [ "$NOW" = "$VC" ] || die "after installing, the projector 
 # ---- 6. permissions (one adb shell command per line of app/permissions.txt; {pkg} = app id) ----------------
 say "grant permissions"
 PERMS="$APPDIR/permissions.txt"; ok=0; bad=0
-ALLOWED='^(pm grant [A-Za-z0-9_.]+ [A-Za-z0-9_.]+|appops set [A-Za-z0-9_.]+ [A-Za-z0-9_]+ (allow|ignore|deny|default)|settings put (secure|global|system) [A-Za-z0-9_.]+ [A-Za-z0-9_.:/-]+)$'
+ALLOWED='^(dumpsys deviceidle whitelist \+[A-Za-z0-9_.]+|pm grant [A-Za-z0-9_.]+ [A-Za-z0-9_.]+|appops set [A-Za-z0-9_.]+ [A-Za-z0-9_]+ (allow|ignore|deny|default)|settings put (secure|global|system) [A-Za-z0-9_.]+ [A-Za-z0-9_.:/-]+)$'
 if [ -f "$PERMS" ]; then
   while IFS= read -r line || [ -n "$line" ]; do
     line="${line%$'\r'}"; case "$line" in ''|'#'*) continue;; esac

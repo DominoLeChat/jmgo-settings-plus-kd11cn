@@ -13,9 +13,10 @@ The projector's own settings app is a Chinese-only system app. Settings+ is an e
 | Language | Chinese only | English |
 | Picture: mode, brightness, contrast, black level, gamma, HDR tone mapping, colour temperature (also in kelvin), gamut, colour tuner, sharpness, noise reduction, AI super resolution, anti-rainbow | yes | yes, in English |
 | MEMC motion smoothing | standard levels | standard levels **plus Extreme** |
-| Dynamic iris and manual iris position | in Chinese | **yes**, in English, using the firmware's own iris tables |
-| AI Dynamic Black Level | turned off by the firmware when VRR, high refresh rate or low latency is used, and never turned back on | **AutoRestore** turns it back on when those modes end (unless you switched it off yourself) |
-| Contrast Auto | in Chinese | yes, with a clear message when it conflicts with the dynamic iris |
+| Dynamic iris and manual iris position | hidden | **yes** |
+| AI Dynamic Black Level, dynamic iris | turned off by the firmware when VRR, high refresh rate or low latency is used, and never turned back on | **AutoRestore** turns them back on when those modes end, unless you switched them off yourself (on by default, can be turned off) |
+| HDR and Dolby Vision screen size and gain, tint (Duv) | hidden | **yes** |
+| Contrast Auto | yes | yes, with a clear message when it conflicts with the dynamic iris |
 | Gaming: VRR, ALLM, high refresh rate, low latency | separate settings | the same settings, plus a **one-key Gaming mode** that switches them in the order the firmware accepts |
 | 3D | Frame Packing hidden | side by side, top/bottom **and Frame Packing (Blu-ray 3D)** |
 | Sound mode, surround, bass, treble, balance; HDMI CEC and ARC | yes | yes, in English |
@@ -24,9 +25,9 @@ The projector's own settings app is a Chinese-only system app. Settings+ is an e
 | Settings key on the remote | opens the original app | can open Settings+ instead (optional) |
 | Updates | n/a | one command, with a settings backup first |
 
-Projection (keystone, focus, zoom, gimbal), Wi-Fi, Bluetooth and the other system pages are not duplicated. Settings+ opens the original app or the Android page for them. Optional features (MQTT, Settings key, automatic update check) are **off** until you turn them on.
+Projection (keystone, focus, zoom, gimbal), Wi-Fi, Bluetooth and the other system pages are not duplicated. Settings+ opens the original app or the Android page for them. MQTT, the Settings key shortcut and the automatic update check are **off** until you turn them on.
 
-Detailed status, including what is not available yet: [docs/L11_FEATURES.md](docs/L11_FEATURES.md).
+Full list, including what is not available yet: [docs/FEATURES.md](docs/FEATURES.md).
 
 ## What you need
 
@@ -47,7 +48,7 @@ Detailed status, including what is not available yet: [docs/L11_FEATURES.md](doc
 What the script does:
 
 1. Connects to the projector and checks the model and firmware.
-2. Copies the original settings app from the projector to your computer. That copy is read only and stays on your computer. The script uses it for device files that cannot be published here, such as the iris tables. The original app stays installed and untouched.
+2. Copies the original settings app from the projector to your computer, to check that its version is compatible. The copy is only read and never leaves your computer. The original app stays installed and untouched.
 3. Installs the build tools the first time it runs.
 4. Builds Settings+ on your computer and signs it with your own personal key. The key is created in `~/.settingsplus/`. **Back up that folder.**
 5. Installs Settings+ next to the original app.

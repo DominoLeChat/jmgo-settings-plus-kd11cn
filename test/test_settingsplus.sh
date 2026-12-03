@@ -23,7 +23,7 @@ case "$1" in
         printf 'meta.package=org.settingsplus.kd11cn\nmeta.versionCode=3\n' > "$S/backup"
         echo 'Broadcast completed: result=0, data="OK 12 values; /sdcard/x"'; fi;;
    "am force-stop") ;;
-   "pm grant"*|"appops set"*|"settings put"*) echo "$2 $3 $4 $5 $6" >> "$S/granted";;
+   "pm grant"*|"appops set"*|"settings put"*|"dumpsys deviceidle"*) echo "$2 $3 $4 $5 $6" >> "$S/granted";;
    *) echo "UNEXPECTED adb $*" >&2; exit 9;; esac;;
  *) echo "UNEXPECTED adb $*" >&2; exit 9;;
 esac
@@ -40,7 +40,7 @@ FAKE
 printf '#!/usr/bin/env bash\nwhile [ $# -gt 0 ]; do [ "$1" = -keystore ] && echo key > "$2"; shift; done\n' > "$D/bin/keytool"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$D/bin/zipalign"; printf '#!/usr/bin/env bash\nexit 0\n' > "$D/bin/javac"
 chmod +x "$D/bin/"* "$D/app/build.sh"
-printf '# comment\npm grant {pkg} android.permission.WRITE_SECURE_SETTINGS\nappops set {pkg} SYSTEM_ALERT_WINDOW allow\nsettings put secure x {pkg}/a.B\nrm -rf /sdcard\npm grant {pkg} x;reboot\n' > "$D/app/permissions.txt"
+printf '# comment\npm grant {pkg} android.permission.WRITE_SECURE_SETTINGS\nappops set {pkg} SYSTEM_ALERT_WINDOW allow\nsettings put secure x {pkg}/a.B\ndumpsys deviceidle whitelist +{pkg}\nrm -rf /sdcard\npm grant {pkg} x;reboot\n' > "$D/app/permissions.txt"
 export PATH="$D/bin:$PATH" FAKE_STATE="$D/dev" SETTINGSPLUS_APPDIR="$D/app" SETTINGSPLUS_HOME="$D/home" SETTINGSPLUS_BACKUPS="$D/backups"
 reset(){ rm -rf "$D/dev/"* "$D/backups"; [ -n "${1:-}" ] && { echo "$1" > "$D/dev/vc"; printf 'apk vc=%s signer=%s\n' "$1" "${2:-mine}" > "$D/dev/installed.apk"; }; echo "1.0.0 ${VC:-4000}" > "$D/app/VERSION"; }
 fail=0; chk(){ if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; echo "$out" | tail -6; fail=1; fi; }
@@ -49,7 +49,7 @@ installs(){ grep -c '^install' "$D/dev/adb.log"; }
 
 reset; out=$(S --check); chk "check is read-only" '[ $? -eq 0 ] && grep -q "CHECK ONLY" <<<"$out" && ! grep -qE "^(install|pull|uninstall|push)" "$D/dev/adb.log" && [ ! -d "$D/home" ]'
 reset; out=$(S); chk "fresh install: key, stock pulled, build args, install" '[ $? -eq 0 ] && grep -q "Done: Settings+ 1.0.0" <<<"$out" && [ -f "$D/home/key.jks" ] && [ "$(stat -c %a "$D/home")" = 700 ] && grep -q -- "--stock .*/original-settings.apk --keystore $D/home/key.jks --ks-alias settingsplus --ks-pass file:$D/home/key.pass --app-id org.settingsplus.kd11cn" "$D/dev/build.args" && [ "$(cat "$D/dev/vc")" = 4000 ]'
-chk "permissions: allowed lines applied with app id, others skipped" '[ "$(wc -l < "$D/dev/granted")" = 3 ] && grep -q "WRITE_SECURE_SETTINGS" "$D/dev/granted" && grep -q "x org.settingsplus.kd11cn/a.B" "$D/dev/granted" && grep -q "3 granted, 2 not granted" <<<"$out" && ! grep -q reboot "$D/dev/adb.log"'
+chk "permissions: allowed lines applied with app id, others skipped" '[ "$(wc -l < "$D/dev/granted")" = 4 ] && grep -q "whitelist +org.settingsplus.kd11cn" "$D/dev/granted" && grep -q "WRITE_SECURE_SETTINGS" "$D/dev/granted" && grep -q "x org.settingsplus.kd11cn/a.B" "$D/dev/granted" && grep -q "4 granted, 2 not granted" <<<"$out" && ! grep -q reboot "$D/dev/adb.log"'
 chk "original app never uninstalled or replaced" '! grep -q "uninstall com.jmgo.setting.x" "$D/dev/adb.log"'
 reset 3999; out=$(S); chk "update in place: backup before install, no uninstall" '[ $? -eq 0 ] && ls "$D"/backups/settings-3999-*.properties >/dev/null 2>&1 && [ "$(grep -n "am broadcast" "$D/dev/adb.log" | head -1 | cut -d: -f1)" -lt "$(grep -n "^install" "$D/dev/adb.log" | cut -d: -f1)" ] && ! grep -q "^uninstall" "$D/dev/adb.log"'
 reset 4001; out=$(S); chk "downgrade refused before building" 'grep -q "newer than this folder" <<<"$out" && [ ! -f "$D/dev/build.args" ] && [ "$(installs)" = 0 ]'
