@@ -2,6 +2,9 @@ services:
   settingsplus:
     build: .
     ports: ["127.0.0.1:8080:8080"]      # reachable from this computer only
+    environment:                         # JDK 17 only (README "Why JDK 17"); web/server.py refuses to start otherwise
+      JDK17_HOME: /usr/lib/jvm/jdk17
+      LC_ALL: C.UTF-8
     volumes:
       - ./keys:/app/keys                 # YOUR signing key (generated on first build; back it up)
       - ./out:/app/out
